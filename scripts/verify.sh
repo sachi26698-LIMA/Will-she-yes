@@ -4,8 +4,9 @@
 #
 # Checks:
 #   1. integrity    — every site/ file matches its pinned sha256 (MANIFEST.sha256)
-#   2. brain sync   — brain.md's manifest table matches MANIFEST.sha256
-#   3. build smoke  — build.sh assembles public/ correctly and the repo overlay
+#   2. routing      — vercel.json present with the /admin short-URL redirect
+#   3. brain sync   — brain.md's manifest table matches MANIFEST.sha256
+#   4. build smoke  — build.sh assembles public/ correctly and the repo overlay
 #                     is byte-identical to the build output (skipped with a
 #                     warning when offline egress blocks the snapshot download;
 #                     CI always enforces it)
@@ -14,7 +15,7 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "GUARD FAIL: $1" >&2; exit 1; }
 
-echo "== 1/3  integrity: site/ vs MANIFEST.sha256 =="
+echo "== 1/4  integrity: site/ vs MANIFEST.sha256 =="
 [ -f MANIFEST.sha256 ] || fail "MANIFEST.sha256 is missing"
 [ -d site ] || fail "site/ is missing"
 sha256sum -c MANIFEST.sha256 --quiet \
@@ -24,14 +25,18 @@ sha256sum -c MANIFEST.sha256 --quiet \
   -> If NOT intentional: restore the files with  git checkout -- site/  (see
      'Recovery playbook' in brain.md)."
 
-echo "== 2/3  brain.md in sync with manifest =="
+echo "== 2/4  routing config: vercel.json present with /admin redirect =="
+[ -f vercel.json ] || fail "vercel.json is missing — it provides the /admin, /her, /info short URLs. Restore it with: git checkout -- vercel.json"
+grep -q '"/admin"' vercel.json || fail "vercel.json lost the /admin -> /admin.html redirect — restore it (see git history)."
+
+echo "== 3/4  brain.md in sync with manifest =="
 [ -f brain.md ] || fail "brain.md is missing"
 while read -r sum path; do
   grep -q "$sum" brain.md \
     || fail "brain.md manifest table is stale for $path — run  sh scripts/update-brain.sh"
 done < MANIFEST.sha256
 
-echo "== 3/3  build smoke test =="
+echo "== 4/4  build smoke test =="
 rm -rf public
 if sh build.sh >/tmp/guard-build.log 2>&1; then
   for f in index.html app.js style.css admin.html admin.css admin.js config.js \

@@ -63,6 +63,7 @@ AGENTS.md                   ← hard rules for AI coding agents
 CLAUDE.md                   ← same rules for Claude-based agents
 README.md                   ← human-facing overview
 build.sh                    ← Vercel build command — DO NOT change casually
+vercel.json                 ← routing: /admin → /admin.html, /her → /her.html, /info → /info.html — DO NOT delete
 MANIFEST.sha256             ← sha256 pin of every file in site/ (the guard anchor)
 scripts/update-brain.sh     ← regenerates MANIFEST.sha256 + auto sections below
 scripts/verify.sh           ← integrity + brain-sync + build smoke test
@@ -132,8 +133,9 @@ commit; unintentional → restore the file).
 3. If you *are* asked to change `site/`: make the change, then run
    `sh scripts/update-brain.sh` and commit `MANIFEST.sha256` + `brain.md`
    **together with** your change. Run `sh scripts/verify.sh` before pushing.
-4. **Never** edit `build.sh`, the pinned snapshot URL (`site-v9.tar.gz`), or the
-   Vercel project settings unless explicitly asked.
+4. **Never** edit `build.sh`, the pinned snapshot URL (`site-v9.tar.gz`),
+   `vercel.json` (it provides the `/admin` short URL), or the Vercel project
+   settings unless explicitly asked.
 5. **Never** hand-edit anything between `AUTO-MANIFEST-START/END` markers.
    Never delete sections of this file.
 6. **Never** commit secrets or large binaries. The publishable key in
@@ -191,6 +193,10 @@ cp /tmp/snap/<file> site/<file> && sh scripts/update-brain.sh
 - **2026-12-25** — Guard system added: `brain.md`, `AGENTS.md`, `CLAUDE.md`,
   `MANIFEST.sha256`, `scripts/`, `.github/workflows/guard.yml` — automatic
   integrity + build verification on every push/PR, auto-updated stamp.
+- **2026-12-25** — Fixed "admin page not opening": `/admin` was a 404 because only
+  `/admin.html` existed. Added `vercel.json` with short-URL redirects
+  (`/admin → /admin.html`, `/her → /her.html`, `/info → /info.html`); guard now
+  also verifies `vercel.json` keeps the `/admin` redirect.
 
 ---
 
