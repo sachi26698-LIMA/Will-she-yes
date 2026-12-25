@@ -1,0 +1,52 @@
+name: guard
+
+# Automatic protection for the live site source.
+# - Every push to main and every PR: integrity + brain sync + full build smoke test.
+# - Weekly scheduled deep check.
+# - After a green push to main: auto-refresh the "Last verified by CI" stamp in brain.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays 03:30 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: integrity + build smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run guard (scripts/verify.sh)
+        run: |
+          CI=1 sh scripts/verify.sh
+
+  auto-update-stamp:
+    name: auto-update brain stamp
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: guard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh brain.md verification stamp and commit if changed
+        run: |
+          sh scripts/update-brain.sh
+          if git diff --quiet; then
+            echo "brain.md already up to date — nothing to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add brain.md MANIFEST.sha256
+            git commit -m "chore(brain): auto-update verification stamp"
+            git push
+          fi

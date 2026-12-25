@@ -34,3 +34,18 @@ Change or add files under `site/` using the same paths as the site root
 - Supabase project: `jyadicppfrxmilozpsoo` (publishable key is public in `config.js`)
 - Storage buckets: `site` (asset snapshots), `songs` (uploaded tracks)
 - Live URL: https://will-she-say-yes.vercel.app
+
+## Safety rails (brain + automatic guard)
+
+- **`brain.md`** is the project brain — architecture, file inventory, deploy
+  pipeline, AI-agent rules and a recovery playbook. Read it first.
+- **`AGENTS.md` / `CLAUDE.md` / `.github/copilot-instructions.md`** — hard rules
+  so AI agents working on this repo cannot break the live site.
+- **`MANIFEST.sha256`** pins the sha256 of every file in `site/`.
+- **`scripts/verify.sh`** and **`.github/workflows/guard.yml`** run automatically
+  on every push, every PR, and weekly: integrity check + full build smoke test.
+  A green check means the site is intact; a red check means something changed
+  that was not acknowledged — follow the printed instructions, never bypass it.
+- **`scripts/update-brain.sh`** regenerates the manifest + brain table after a
+  deliberate, reviewed change to `site/`. The "Last verified by CI" stamp in
+  `brain.md` is refreshed automatically after every green push to `main`.
