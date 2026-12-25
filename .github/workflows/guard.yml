@@ -24,7 +24,7 @@ jobs:
     name: integrity + build smoke test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Run guard (scripts/verify.sh)
         run: |
           CI=1 sh scripts/verify.sh
@@ -37,7 +37,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Refresh brain.md verification stamp and commit if changed
         run: |
           sh scripts/update-brain.sh
