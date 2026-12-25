@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Will she say yes?</title>
+<meta name="description" content="He has one shot. Vote on whether she'll say haan, and send your best proposal tip.">
+<meta name="theme-color" content="#18030c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Will she say yes? 💍">
+<meta property="og:description" content="He has one shot. Vote now and send your best proposal tip.">
+<meta property="og:image" content="https://will-she-say-yes.vercel.app/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+<link rel="preload" href="/fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="gated">
+
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="gate">
+  <div class="gate-in">
+    <div class="env" aria-hidden="true"><i class="back"></i><i class="paper"><b>?</b></i><i class="front"></i><i class="flap"></i><i class="seal">❤</i></div>
+    <h1><span data-name>He</span> has a question for someone special</h1>
+    <button id="enter" class="btn pink">Tap to enter 💖</button>
+  </div>
+</div>
+
+<div id="page"><span id="top"></span>
+  <div class="ticker">
+    <b class="ticker-tag">💌 Live tips</b>
+    <div class="ticker-view"><div class="ticker-track" id="ticker"></div></div>
+  </div>
+
+  <header class="poll">
+    <div class="wrap poll-in">
+      <div class="poll-pct"><strong id="pct">?</strong><span id="pctLabel">say she'll accept</span></div>
+      <div class="poll-bar">
+        <div class="bar" id="acceptBar"><i></i></div>
+        <div class="poll-nums">
+          <span>💖 Haan: <b id="nYes">0</b></span><span id="nAll" class="all">0 votes</span><span>💔 Naa: <b id="nNo">0</b></span>
+        </div>
+        <p class="mix-line" id="mixLine" hidden></p>
+      </div>
+      <div class="poll-btns" data-poll="accept">
+        <button class="btn pink" data-choice="1">She'll say YES</button>
+        <button class="btn line" data-choice="0">She'll say no</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="tagline" id="tagline"></p>
+        <h1 id="headline"><span class="w" data-name>He</span> <span class="w">is</span> <span class="w">proposing</span> <span class="w">to</span> <span class="w">his</span> <span class="w crush">crush<svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C22 3 40 3 56 9c3-7 12-7 12 0 0 3-5 5-8 5 12-3 32-9 57-7"/></svg></span></h1>
+        <p class="lead" id="lead"><b id="when"></b>. He has one shot. Vote on whether she'll say haan, tell him if he should go for it, send your best proposal tip, and chip in for the gift.</p>
+        <div class="count" id="count" role="timer" aria-label="Countdown to the proposal">
+          <div><b id="cd">00</b><span>days</span></div><div><b id="ch">00</b><span>hours</span></div>
+          <div><b id="cm">00</b><span>minutes</span></div><div><b id="cs">00</b><span>seconds</span></div>
+        </div>
+        <p class="now-line" id="nowLine" hidden></p>
+        <div class="row"><a class="btn gold" href="#tips">Send a tip 💌</a><a class="btn line" href="#fund">Chip in for the gift 🎁</a></div>
+      </div>
+      <div class="couple"><div class="pair" id="pair">
+        <figure class="photo" id="boy"><div class="slides"></div><figcaption>The boy · <span data-name>He</span></figcaption></figure>
+        <span class="arrow" aria-hidden="true">💘</span>
+        <figure class="photo girl" id="girl">
+          <div class="flip">
+            <div class="locked"><span class="pill">🔒 Locked until she answers</span><b>?</b><small>Her photo will be revealed only after she says it.</small></div>
+            <div class="reveal"><img id="herPhoto" alt="" hidden><figcaption id="herName"></figcaption></div>
+          </div>
+        </figure>
+      </div></div>
+    </section>
+
+    <section class="courage">
+      <button id="heartBtn" class="bigheart" aria-label="Send him a heart">
+        <svg viewBox="0 0 100 92" aria-hidden="true"><defs><clipPath id="hc"><path d="M50 90C20 66 3 48 3 28 3 12 15 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c12 0 24 9 24 25 0 20-17 38-47 62z"/></clipPath></defs>
+          <g clip-path="url(#hc)"><rect width="100" height="92" fill="#4d0b29"/><g id="heartFill"><path class="wave" d="M-100 6q12.5-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V110H-100z" fill="#ff136c"/></g></g>
+          <path d="M50 90C20 66 3 48 3 28 3 12 15 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c12 0 24 9 24 25 0 20-17 38-47 62z" fill="none" stroke="#ff6c9d" stroke-width="3"/></svg>
+      </button>
+      <div>
+        <h2>Send him courage</h2>
+        <p class="sub">Tap the heart. Tap it again. He needs it.</p>
+        <p class="tally"><strong id="hN">0</strong> <span id="hGoal"></span></p>
+        <div class="cheers" id="cheers" role="group" aria-label="Cheer for him"></div>
+        <p class="watch" id="watch" hidden><i></i><span></span></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Should he propose?</h2>
+      <p class="sub" id="voteSub">The internet decides. One vote per person.</p>
+      <div class="grid">
+        <div class="card opts" data-poll="propose">
+          <button class="opt" data-choice="1"><span class="t">Go for it! 💍</span><strong id="gN">0</strong><small id="gP">0%</small><span class="bar gold"><i></i></span></button>
+          <button class="opt" data-choice="0"><span class="t">Ruk ja bhai ✋</span><strong id="rN">0</strong><small id="rP">0%</small><span class="bar gold"><i></i></span></button>
+        </div>
+        <div class="card">
+          <h3>Spread the love</h3>
+          <p class="sub">The more people vote, the braver he gets. Send this page to every group chat.</p>
+          <div class="row"><a class="btn pink" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line" id="copyLink">Copy link</button><button class="btn line" id="voteCard">My vote card 📸</button><a class="btn line" id="remind" target="_blank" rel="noopener">Remind me ⏰</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card crowd">
+        <canvas id="crowd" role="img" aria-label="A heart made of dots, one dot for every vote"></canvas>
+        <div>
+          <h2>Every dot is a vote</h2>
+          <p class="sub" id="crowdSub"></p>
+          <p class="legend"><span><i class="k-yes"></i>Haan</span><span><i class="k-no"></i>Naa</span><span id="kMe" hidden><i class="k-me"></i>You</span></p>
+          <a class="btn line" id="crowdBtn" href="#top">Add your dot</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>How should he ask?</h2>
+      <p class="sub" id="waySub">Pick one. He will read this before the big day.</p>
+      <div class="grid" id="askGrid">
+        <div class="card ways" id="ways"></div>
+        <div class="card" id="newsCard" hidden><h3>News from <span data-name>him</span></h3><ol class="news" id="news"></ol></div>
+      </div>
+    </section>
+
+    <section class="ringbox">
+      <h2>Open the ring box</h2>
+      <p class="sub" id="boxSub">It opens only for people who voted. There's a line inside for you.</p>
+      <button class="rbox" id="rbox" aria-label="Open the ring box">
+        <i class="rays"></i><i class="lid-in"></i>
+        <svg class="ring" viewBox="0 0 100 124" aria-hidden="true">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#ffc622"/><stop offset="1" stop-color="#a86a05"/></linearGradient>
+          <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfeaff"/><stop offset="1" stop-color="#ff9dbd"/></linearGradient></defs>
+          <circle cx="50" cy="82" r="33" fill="none" stroke="url(#rg)" stroke-width="8"/>
+          <path d="M40 46l4-9h12l4 9-10 8z" fill="#c98a12"/>
+          <path d="M30 15h40l12 13-32 27L18 28z" fill="url(#dg)"/><path d="M18 28h64M30 15l9 13 11-13 11 13 9-13M39 28l11 27 11-27" fill="none" stroke="#7fb3d6" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <i class="cushion"></i><i class="base"></i><i class="lid"></i><b class="clasp">❤</b>
+      </button>
+      <div class="verse" id="verse" hidden><p id="verseText" aria-live="polite"></p><div class="row mid"><button class="btn line" id="verseNext">Another line</button><a class="btn pink" id="verseWa" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>
+    </section>
+
+    <section id="story" hidden>
+      <h2>How they got here</h2>
+      <div class="story"><i class="thread"><b></b></i><span class="bead" aria-hidden="true">💖</span><ol id="storyList"></ol></div>
+    </section>
+
+    <section id="tips">
+      <h2>Send a tip or a gift idea</h2>
+      <p class="sub">Your name and photo show up in the live bar at the top. Reply to each other too.</p>
+      <div class="grid">
+        <form class="card" id="tipForm" novalidate>
+          <div class="chips" role="group" aria-label="What are you sending?">
+            <button type="button" class="chip hot" data-kind="tip" aria-pressed="true">💌 Proposal tip</button>
+            <button type="button" class="chip" data-kind="gift" aria-pressed="false">🎁 Gift idea</button>
+          </div>
+          <label for="tName">Your name</label>
+          <input id="tName" maxlength="40" placeholder="e.g. Rahul" autocomplete="given-name" required>
+          <label for="tBody">Your tip or gift idea</label>
+          <textarea id="tBody" rows="3" maxlength="280" placeholder="Kneel down, play her favourite song, and keep it simple..." required></textarea>
+          <button type="button" class="idea-btn" id="ideaBtn" aria-expanded="false">💡 Give me an idea</button>
+          <div class="ideas" id="ideas" hidden></div>
+          <div class="row pic">
+            <span class="ava big" id="avaPrev">🙂</span>
+            <button type="button" class="btn line" id="addPic">Add your photo</button>
+            <input type="file" id="tPic" accept="image/*" hidden>
+          </div>
+          <p class="err" id="tErr" role="alert"></p>
+          <button class="btn pink full" id="tSend">Send it 💖</button>
+        </form>
+        <div class="card list-card">
+          <div class="chips" id="filters" role="group" aria-label="Filter">
+            <button class="chip on" data-f="" aria-pressed="true">All</button>
+            <button class="chip" data-f="tip" aria-pressed="false">Proposal tips</button>
+            <button class="chip" data-f="gift" aria-pressed="false">Gift ideas</button>
+            <button class="chip" data-f="top" aria-pressed="false">Top ❤️</button>
+          </div>
+          <div class="list" id="list" tabindex="0" aria-label="Tips and gift ideas"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Wishes in the sky</h2>
+      <p class="sub">Every tip becomes a lantern. Tap one to read it.</p>
+      <div class="night" id="night"><div class="lans" id="lans"></div><div class="wish" id="wish" aria-live="polite"></div></div>
+    </section>
+
+    <section id="fund">
+      <h2>Gift fund</h2>
+      <p class="sub" id="fundSub">Help him buy something she'll love.</p>
+      <div class="card goal" id="goal" hidden>
+        <p><strong id="goalNow">₹0</strong> <span id="goalOf"></span></p>
+        <div class="gbar"><i></i><b aria-hidden="true">🎀</b></div>
+        <small id="goalNote"></small>
+      </div>
+      <div class="shelf" id="shelf" hidden></div>
+      <div class="grid" id="fundGrid">
+        <div class="card fund">
+          <div id="rzp" hidden>
+            <h3>Pay any amount</h3>
+            <a class="btn gold" id="rzpBtn" target="_blank" rel="noopener">Pay by UPI / card 💳</a>
+            <small>🔒 Secured by Razorpay. Cards · UPI · Netbanking · Wallets</small>
+          </div>
+          <div class="fund-b" id="upiBox" hidden>
+            <h3 id="upiHead">Pay any amount by UPI</h3>
+            <div class="chips" id="upiTabs"></div>
+            <div class="qr" id="qr"></div>
+            <small>Scan with any UPI app (GPay, PhonePe, Paytm)</small>
+            <div class="row mid"><code id="upiId"></code><button class="btn line" id="copyUpi">Copy</button></div>
+            <a class="btn pink" id="upiPay">Pay directly by UPI 📱</a>
+            <small>If the button doesn't open your app or the payment fails, scan the QR or copy the UPI ID.</small>
+          </div>
+          <button class="btn line" id="paidBtn" hidden>Paid already? Add your name</button>
+          <div class="fund-b soon" id="soon" hidden><span class="giftbox">🎁</span><b>Gift fund opens soon</b><small>Payments aren't live yet. Until then, send a gift idea.</small></div>
+        </div>
+        <div class="card wallbox" id="wallBox" hidden><h3>Gift wall</h3><p class="sub" id="wallSub"></p><ul class="wall" id="wall"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with ❤️ for a brave friend. Be kind in your tips; this is a real person's big day.</p>
+    <nav><a href="/info#contact">Contact us</a><a href="/info#terms">Terms and conditions</a><a href="/info#privacy">Privacy policy</a><a href="/info#refund">Refund and cancellation policy</a></nav>
+  </footer>
+</div>
+
+<div id="gift" class="gsheet" role="dialog" aria-modal="true" aria-labelledby="gTitle" hidden>
+  <div class="g-box">
+    <button class="gx" id="gClose" aria-label="Close">✕</button>
+    <div class="g-art" id="gArt"><img id="gImg" alt=""><span class="any" aria-hidden="true">🎁</span><i class="rb v"></i><i class="rb h"></i>
+      <svg class="bow" viewBox="0 0 120 90" aria-hidden="true"><path d="M58 42C40 8 6 6 8 34c2 24 34 24 50 8zM62 42C80 8 114 6 112 34c-2 24-34 24-50 8z" fill="#ffc622" stroke="#a86a05" stroke-width="3"/><path d="M56 46 34 86l16-6 8-30zM64 46l22 40-16-6-8-30z" fill="#f0ae10" stroke="#a86a05" stroke-width="3" stroke-linejoin="round"/><rect x="49" y="31" width="22" height="22" rx="8" fill="#ffd95e" stroke="#a86a05" stroke-width="3"/></svg></div>
+    <div class="g-side">
+      <form id="gForm" novalidate>
+        <h3 id="gTitle"></h3><p class="sub" id="gSub"></p>
+        <label for="gAmt">Amount in rupees</label>
+        <div class="amt"><span aria-hidden="true">₹</span><input id="gAmt" inputmode="numeric" maxlength="6" autocomplete="off" required></div>
+        <label for="gName">Your name</label><input id="gName" maxlength="40" placeholder="e.g. Rahul" autocomplete="given-name" required>
+        <label for="gMsg">A line for him (optional)</label><input id="gMsg" maxlength="140" placeholder="Go for it, bhai!" autocomplete="off">
+        <p class="err" id="gErr" role="alert"></p>
+        <button class="btn pink full" id="gNext"></button>
+      </form>
+      <div id="gPay" hidden>
+        <h3 id="gPayHead" tabindex="-1"></h3><p class="sub" id="gPaySub"></p>
+        <a class="btn gold full" id="gUpi"></a>
+        <div class="chips" id="gTabs"></div>
+        <div class="qr" id="gQr"></div>
+        <div class="row mid" id="gIdRow"><code id="gId"></code><button class="btn line" id="gCopy">Copy</button></div>
+        <p class="err" id="gErr2" role="alert"></p>
+        <button class="btn pink full" id="gDone">I've paid. Wrap it 🎀</button>
+        <button class="txt" id="gBack">Go back</button>
+      </div>
+      <div id="gThanks" hidden>
+        <h3 id="gThanksHead" tabindex="-1">Gift wrapped!</h3><p class="sub" id="gThanksText"></p>
+        <a class="btn pink full" id="gWa" target="_blank" rel="noopener">Tell friends on WhatsApp</a>
+        <button class="btn line full" id="gBye">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tipPop" class="tip-pop" aria-hidden="true"></div>
+<div id="final" aria-hidden="true"></div>
+<div id="now" class="now"><span class="nt"><em id="live" class="live" hidden>Live</em>♪ <b id="nowTitle"></b></span><button id="next" aria-label="Next song" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M5 5v14l10-7zM16 5h3v14h-3z"/></svg></button></div>
+<button id="music" class="fab" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+<audio id="song" preload="none"></audio>
+<div id="toast" role="status"></div>
+<script src="/config.js"></script>
+<script src="/qr.js"></script>
+<script src="/fx.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
