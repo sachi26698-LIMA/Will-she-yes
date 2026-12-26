@@ -151,6 +151,30 @@
       <div class="story"><i class="thread"><b></b></i><span class="bead" aria-hidden="true">💖</span><ol id="storyList"></ol></div>
     </section>
 
+    <section id="songRequests">
+      <h2>Song request wall 🎵</h2>
+      <p class="sub">Requests are checked before they appear. Upvote the songs you love for the big day.</p>
+      <div class="grid">
+        <form class="card" id="songRequestForm" novalidate>
+          <label for="srTitle">Song title</label>
+          <input id="srTitle" maxlength="80" placeholder="e.g. Dil Dhadakne Do" autocomplete="off" required>
+          <label for="srArtist">Artist (optional)</label>
+          <input id="srArtist" maxlength="80" placeholder="e.g. Shreyas" autocomplete="off">
+          <label for="srName">Your name</label>
+          <input id="srName" maxlength="40" placeholder="e.g. Rahul" autocomplete="given-name" required>
+          <label for="srNote">A little note (optional)</label>
+          <textarea id="srNote" rows="2" maxlength="140" placeholder="This one for the big day..."></textarea>
+          <p class="sub pause-note" id="srState" role="status" hidden></p>
+          <p class="err" id="srErr" role="alert"></p>
+          <button class="btn pink full" id="srSend" disabled>Send request 🎵</button>
+        </form>
+        <div class="card list-card">
+          <p class="sub">Approved requests, ranked by upvotes.</p>
+          <div class="list" id="srList" tabindex="0" aria-label="Song requests"><div class="empty"><b>No requests yet</b>Be the first to suggest a song.</div></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tips">
       <h2>Send a tip or a gift idea</h2>
       <p class="sub">Your name and photo show up in the live bar at the top. Reply to each other too.</p>

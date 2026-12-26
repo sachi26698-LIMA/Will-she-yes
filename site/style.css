@@ -241,6 +241,7 @@ body.lock{overflow:hidden}
 .acts{display:flex;align-items:center;gap:2px}
 .ract{min-width:44px;min-height:36px;margin:-4px 0 -6px;padding:0 8px;font-size:14px;font-weight:600;color:var(--soft)}
 .ract[aria-expanded=true]{color:var(--gold)}
+.song-request .ract[aria-pressed=true]{color:var(--gold)}
 .flag{font-size:16px;color:#b98499}
 .flag:disabled{opacity:.35}
 .ract.all{padding-left:0;justify-self:start;color:var(--rose)}

@@ -85,21 +85,21 @@ a regenerated manifest, so **nothing can silently break the site**.
 | file | bytes | sha256 |
 |---|---|---|
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
-| `site/admin.html` | 24343 | `04d71b94aeea23888e4bf21b6ee175d119f5921a09e49ee3102d60973473e99f` |
-| `site/admin.js` | 44347 | `2470cbab34a91123fd2d0c8afd77f7188ac9c9504c1b4ea44d00a44d6820e9c9` |
-| `site/app.js` | 54531 | `856accc50de2fbabb207cd9142e8463932740ba0187e334ccf55d1c5d12ee53d` |
+| `site/admin.html` | 24657 | `4566515c876cc5ca3443474af7427faf383ded5ec6c4063a1f16927de83be497` |
+| `site/admin.js` | 46565 | `69adbc56f9f088022f4bbb2c2e6b465a2ff54c647cc49ee0f1fb0a0f5cf68c3a` |
+| `site/app.js` | 58648 | `36aa8943ac934b8d28b645d625845bfbf2e080f548b8cd904f30ebaa2ba8e733` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
 | `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
 | `site/her.js` | 3327 | `11d8565b2b2af562dd9e5711caeb6cd1f5aa7f8c0a57d7545b887b09ef56d8be` |
-| `site/index.html` | 17191 | `02e26c5164c1ceaac6f90670ee64dbf317d79de14cd8e0f53f247831f5bf1cd6` |
+| `site/index.html` | 18638 | `de52b7ac822684e98a1fcd37b1edbce61ee47bc6187798944a7a836ded91fcdd` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
 | `site/mp3-worker.js` | 779 | `7a578eab90a68d4240c52256c9fdd7fa7426dfc06fb36c195c6bd79182b2161e` |
 | `site/qr.js` | 56694 | `79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c` |
-| `site/style.css` | 39792 | `ee5b93a5812ba95eee10203a553a1dae7ba957c9a1a8aa837c2b87f95ccfa949` |
+| `site/style.css` | 39850 | `7e18a1f5618f0d0686c87b0452ecec882e4c0384fcc0c987d649a212f13a7bf1` |
 
 <!-- AUTO-MANIFEST-END -->
 
