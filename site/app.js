@@ -7,6 +7,7 @@ const gated = () => document.body.classList.contains('gated');
 
 let cfg = null, tips = [], polls = null, mine = {}, ways = [], way = null, likes = {}, liked = new Set(), skew = 0;
 let ideas = [], cheers = null, story = [], replies = {}, repSig = '', giftSig = '', wall = { list: [], by: {} };
+let songReq = [], songReqVotes = new Set(), songReqBusy = false, songReqSig = '';
 let filter = '', kind = 'tip', avatar = null, photosV = -1, celebrated = false, newest = 0, sentId = 0;
 const canWrite = () => !!cfg && !cfg.paused;
 // Keep a button disabled while its own request is running, even if a sync arrives.
@@ -132,6 +133,59 @@ function renderList(force) {
   newest = Math.max(newest, tips[0]?.id || 0); renderLikes();
 }
 
+/* ---------- visitor song requests ---------- */
+function renderSongRequests(force = false) {
+  const box = $('#srList'); if (!box) return;
+  const list = Array.isArray(songReq) ? songReq : [];
+  const signature = JSON.stringify([list, [...songReqVotes], songReqBusy, canWrite()]);
+  if (!force && signature === songReqSig) return;
+  songReqSig = signature;
+  const empty = () => { const e = el('div', 'empty'); e.append(el('b', '', 'No requests yet'), 'Be the first to suggest a song.'); return e; };
+  const items = list.length ? list.map(r => {
+    const id = +r.id, voted = songReqVotes.has(id), item = el('article', 'tip song-request'), main = el('div'), who = el('p', 'who', r.title || 'Song'), foot = el('div', 'foot'), acts = el('span', 'acts');
+    if (r.artist) who.append(el('span', 'tag', r.artist));
+    const b = el('button', 'ract', `${voted ? '♥' : '♡'} ${fmt(r.votes)}`);
+    b.type = 'button'; b.dataset.songVote = id; b.setAttribute('aria-label', `${voted ? 'Remove upvote from' : 'Upvote'} ${r.title || 'song'}`); b.setAttribute('aria-pressed', voted); b.disabled = !canWrite() || songReqBusy;
+    acts.append(b); foot.append(el('small', '', `${r.name || 'A friend'}${r.at ? ` · ${when(r.at)}` : ''}`), acts);
+    main.append(who, ...(r.note ? [el('p', 'say', r.note)] : []), foot); item.append(main); return item;
+  }) : [empty()];
+  box.replaceChildren(...items);
+}
+
+$('#songRequestForm').onsubmit = async e => {
+  e.preventDefault(); const btn = $('#srSend'); if (btn.dataset.busy === '1') return;
+  const err = $('#srErr'), title = $('#srTitle').value.trim(), artist = $('#srArtist').value.trim(), name = $('#srName').value.trim(), note = $('#srNote').value.trim(); err.textContent = '';
+  if (!canWrite()) { err.textContent = ERR.paused; return; }
+  if (title.length < 2 || name.length < 2) { err.textContent = 'Please add a song title and your name.'; (title.length < 2 ? $('#srTitle') : $('#srName')).focus(); return; }
+  setBusy(btn, true); btn.textContent = 'Sending...';
+  try {
+    const s = await rpc('song_request_add', { p_title: title, p_artist: artist, p_name: name, p_note: note, p_voter: voter });
+    if (s.error) err.textContent = s.error === 'bad' ? 'Please check the song title, artist, name and note.' : errText(s.error);
+    else {
+      store.set('name', name); $('#srTitle').value = ''; $('#srArtist').value = ''; $('#srNote').value = '';
+      toast(s.pending ? 'Request sent! It will appear after approval 🎵' : 'Request is on the wall 🎵');
+      await sync();
+    }
+  } catch { err.textContent = 'No connection. Your request is still here, try again.'; }
+  finally { setBusy(btn, false); btn.textContent = 'Send request 🎵'; }
+};
+$('#srName').value = store.get('name') || '';
+$('#srList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-song-vote]'); if (!b) return;
+  if (!canWrite()) return toast(ERR.paused); if (songReqBusy) return;
+  const id = +b.dataset.songVote; songReqBusy = true; renderSongRequests(true);
+  try {
+    const s = await rpc('song_request_vote', { p_id: id, p_voter: voter });
+    if (s.error) toast(s.error === 'bad' ? 'This request is no longer available.' : errText(s.error));
+    else {
+      if (s.on) songReqVotes.add(id); else songReqVotes.delete(id);
+      songReq = songReq.map(r => +r.id === id ? { ...r, votes: Number(s.votes) || 0 } : r)
+        .sort((a, b) => (Number(b.pos) || 0) - (Number(a.pos) || 0) || (Number(b.votes) || 0) - (Number(a.votes) || 0) || Number(b.id) - Number(a.id));
+    }
+  } catch { toast('No connection. Try again.'); }
+  finally { songReqBusy = false; renderSongRequests(true); }
+});
+
 /* ---------- replies: people talk under a tip ---------- */
 let replyTo = 0, newRep = 0; const myPend = {};
 const myTips = () => { try { const v = JSON.parse(store.get('mytips')); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -187,11 +241,11 @@ function renderInteraction() {
   if (!cfg) return;
   const blocked = !!cfg.paused;
   document.body.classList.toggle('paused', blocked);
-  for (const [id, text] of [['pauseNote', 'Site is paused for a while. You can look around; votes, tips and hearts will open again soon.'], ['tipState', 'Sending is paused for a while. Your draft is safe here; come back soon.']]) {
+  for (const [id, text] of [['pauseNote', 'Site is paused for a while. You can look around; votes, tips and hearts will open again soon.'], ['tipState', 'Sending is paused for a while. Your draft is safe here; come back soon.'], ['srState', 'Song requests are paused for a while. Your draft is safe here; come back soon.']]) {
     const n = $('#' + id); if (!n) continue; n.hidden = !blocked; n.textContent = blocked ? text : '';
   }
   const disable = selector => $$(selector).forEach(b => { b.disabled = blocked || b.dataset.busy === '1'; });
-  disable('#tSend, #ideaBtn, #addPic, #paidBtn, #heartBtn, #cheers .cheer, [data-reply], #shelf .gcard');
+  disable('#tSend, #srSend, #ideaBtn, #addPic, #paidBtn, #heartBtn, #cheers .cheer, [data-reply], #shelf .gcard');
   if (blocked) { $('#gNext').disabled = true; $('#gDone').disabled = true; }
   else { $('#gNext').disabled = $('#gNext').dataset.busy === '1'; $('#gDone').disabled = $('#gDone').dataset.busy === '1'; }
   replyForm.parts.b.disabled = blocked || replyForm.parts.b.dataset.busy === '1';
@@ -490,6 +544,7 @@ async function sync() {
   if (busy) { syncAgain = true; return; }
   busy = true;
   try {
+    const songReqPromise = rpc('song_request_list', { p_voter: voter }).catch(() => null);
     const s = await rpc('get_state', { p_after: tips[0]?.id || 0, p_voter: voter });
     if (!s?.cfg || !s.polls || !Array.isArray(s.tips) || !Array.isArray(s.rv) || !Array.isArray(s.gv)) throw new Error('bad state');
     skew = new Date(s.now) - Date.now(); polls = s.polls; mine = s.mine || {}; ways = s.ways || []; way = s.way; likes = s.likes || {}; liked = new Set(s.liked || []);
@@ -504,9 +559,11 @@ async function sync() {
     if (hearts !== nextHearts || first || flip) { hearts = unsent && !flip ? Math.max(nextHearts, hearts) : nextHearts; renderHearts(); }
     if (repSig !== s.rv.join()) { repSig = s.rv.join(); await loadReplies().catch(() => { repSig = ''; }); }
     if (giftSig !== s.gv.join()) { const was = giftSig; giftSig = s.gv.join(); try { wall = await rpc('get_gifts'); renderShelf(); renderWall(); if (was && !gated() && wall.list[0]) popTip({ name: wall.list[0].name, body: 'just gave a gift 🎁' }); } catch { giftSig = ''; } }
+    const sr = await songReqPromise;
+    if (sr && Array.isArray(sr.requests)) { songReq = sr.requests; songReqVotes = new Set(Array.isArray(sr.mine) ? sr.mine.map(Number) : []); }
     renderGoal(s.gv[2] || 0); takeCheers(s.cheers);
     $('#watch').hidden = s.watching < 2; $('#watch span').textContent = `${fmt(s.watching)} people here right now`;
-    renderNews(s.updates || []); renderPolls(); renderWays(); renderInteraction();
+    renderNews(s.updates || []); renderPolls(); renderWays(); renderInteraction(); renderSongRequests();
     if (unsent && canWrite() && !sendT && !heartBusy) sendT = setTimeout(flushHearts, 300);
     if (cheerOut.some(Boolean) && canWrite() && !cheerT && !cheering) cheerT = setTimeout(flushCheers, 300);
   } catch (e) { console.warn('sync', e); if (!cfg) $('#list').replaceChildren(el('div', 'empty', 'Could not connect. Trying again...')); }

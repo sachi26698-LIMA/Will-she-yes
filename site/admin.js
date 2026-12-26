@@ -18,7 +18,7 @@ $('#askYes').onclick = () => $('#ask').close('yes'); $('#askNo').onclick = () =>
 let jobs = 0; const busy = n => { jobs += n; document.body.classList.toggle('working', jobs > 0); };
 document.addEventListener('submit', e => { if (jobs) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // no double sends
 async function call(fn, args = {}) {
-  const write = fn !== 'admin_get'; if (write) busy(1);
+  const write = !['admin_get', 'song_request_admin_get'].includes(fn); if (write) busy(1);
   try {
     const t = await auth.token(); if (!t) { signOut('Please log in again'); return null; }
     const r = await rpc(fn, args, t);
@@ -31,8 +31,8 @@ const act = (what, more = {}) => call('admin_do', { p_do: what, ...more });
 async function save(p, msg = 'Saved ✓', form) { const ok = await call('admin_save', { p }); if (ok) { if (form) clean(form); toast(msg); await load(false); } return ok; }
 
 /* ---------- moving around: side menu on a computer, bottom bar and Menu page on a phone ---------- */
-const GROUPS = [['', ['Home']], ['People', ['Tips', 'Gift fund', 'Her']], ['Your page', ['Basics', 'Photos', 'Story', 'Songs', 'Updates', 'Poll']], ['Settings', ['Samples', 'Bad words', 'Security']]];
-const ICON = { Home: 'home', Tips: 'tips', 'Gift fund': 'gift', Her: 'her', Basics: 'basics', Photos: 'photos', Story: 'story', Songs: 'songs', Updates: 'news', Poll: 'poll', Samples: 'samples', 'Bad words': 'words', Security: 'lock', Menu: 'menu' };
+const GROUPS = [['', ['Home']], ['People', ['Tips', 'Gift fund', 'Her']], ['Your page', ['Basics', 'Photos', 'Story', 'Songs', 'Song requests', 'Updates', 'Poll']], ['Settings', ['Samples', 'Bad words', 'Security']]];
+const ICON = { Home: 'home', Tips: 'tips', 'Gift fund': 'gift', Her: 'her', Basics: 'basics', Photos: 'photos', Story: 'story', Songs: 'songs', 'Song requests': 'songs', Updates: 'news', Poll: 'poll', Samples: 'samples', 'Bad words': 'words', Security: 'lock', Menu: 'menu' };
 const DOCK = ['Home', 'Tips', 'Gift fund', 'Her', 'Menu'], wide = matchMedia('(min-width:900px)'); let at = 'Home';
 const link = n => { const b = el('button', 'nav'); b.type = 'button'; b.dataset.go = n; b.append(ico(ICON[n]), el('span', '', n)); return b; };
 $('#side').append(...GROUPS.flatMap(([t, l]) => [...(t ? [el('p', 'nav-h', t)] : []), ...l.map(link)])); $('#dock').append(...DOCK.map(link)); $('#dock [data-go="Gift fund"] span').textContent = 'Gifts';
@@ -68,7 +68,12 @@ function thumbs(box, list, max, onSet, size = [640, 800]) {
 }
 
 async function load(fill = true, full = true) {
-  const r = await call('admin_get', { p_full: full }); if (!r) return; d = full ? r : { ...d, ...r };
+  const r = await call('admin_get', { p_full: full }); if (!r) return;
+  const previousSongRequests = d?.song_requests;
+  const sr = await call('song_request_admin_get');
+  d = full ? r : { ...d, ...r };
+  if (sr && Array.isArray(sr.requests)) d.song_requests = sr.requests;
+  else if (full) d.song_requests = Array.isArray(previousSongRequests) ? previousSongRequests : [];
   view('panel'); extras(fill);
   if (fill) {
     for (const k of ['name', 'tagline', 'contact', 'upi1', 'upi2', 'pay_link', 'her_name', 'letter', 'question']) $('#' + k).value = d[k] || '';
@@ -88,7 +93,7 @@ async function load(fill = true, full = true) {
   st.replaceChildren(); st.append(...(d.her_answer === 'yes' ? [el('b', '', 'She said YES! 💍 '), `${t}. ${d.her_public ? 'She chose to tell everyone, so it is on the site.' : 'She asked to keep it between you two. Please check with her before you announce it.'}`]
     : d.her_answer === 'no' ? [el('b', '', 'She said no. '), `${t}. Only you can see this. Be kind to her, and to yourself.`] : [el('b', '', 'No answer yet. '), 'It will show here when she replies.']));
   hn.hidden = !d.her_answer; hn.replaceChildren(...[...st.childNodes].map(n => n.cloneNode(true)));
-  drawTips(); drawGiven(); drawWords(); drawHome(); tab(at);
+  drawTips(); drawSongRequests(); drawGiven(); drawWords(); drawHome(); tab(at);
   if (fill) {
     $('#gift_goal').value = d.gift_goal; $('#gift_for').value = d.gift_for;
     $('#giftRows').replaceChildren(...d.gifts.map((g, i) => { const w = el('div', 'grow'), im = el('img'), n = el('input'), a = el('input'); im.src = `/img/gift${i}.jpg`; im.alt = ''; n.value = g.n; n.maxLength = 24; n.setAttribute('aria-label', `Gift ${i + 1} name`); a.value = g.a; a.inputMode = 'numeric'; a.maxLength = 6; a.setAttribute('aria-label', `Gift ${i + 1} amount in rupees`); const m = el('span', 'rs'); m.append(a); w.append(im, n, m); return w; }));
@@ -118,6 +123,27 @@ function drawTips() {
     return a;
   }) : [el('p', 'empty', { Waiting: 'Nothing is waiting. All caught up.', Reported: 'No reports.' }[tf] || 'No tips yet. They show up here as people send them.')]));
 }
+/* ---------- visitor song request moderation ---------- */
+function drawSongRequests() {
+  const box = $('#adminSongRequests'); if (!box) return;
+  const list = Array.isArray(d.song_requests) ? d.song_requests : [];
+  const moderate = async (r, action, message) => {
+    const result = await call('song_request_admin', { p_do: action, p_id: r.id });
+    if (result?.ok) { toast(message); await load(false, false); }
+  };
+  box.replaceChildren(...(list.length ? list.map(r => {
+    const who = el('p', 'who', r.title || 'Untitled song');
+    if (r.artist) who.append(el('span', 'tag', r.artist));
+    if (!r.ok) who.append(el('span', 'tag wait', 'Waiting'));
+    const acts = [
+      btn(r.ok ? 'del soft' : 'btn gold', r.ok ? 'Hide from wall' : 'Approve request', () => moderate(r, 'ok', r.ok ? 'Hidden from the wall ✓' : 'Request approved ✓')),
+      btn('del soft', r.pos > 0 ? 'Unpin' : 'Pin to top', () => moderate(r, 'pin', r.pos > 0 ? 'Unpinned ✓' : 'Pinned to the top ✓')),
+      btn('del soft', 'Delete', async () => { if (await ask(`Delete the request for "${r.title || 'this song'}" from ${r.name || 'this visitor'}?`)) await moderate(r, 'del', 'Request deleted ✓'); })
+    ];
+    return card([who, el('small', '', `${r.name || 'A friend'} · ${when(r.at)} · ${many(r.votes || 0, 'upvote')}${r.pos > 0 ? ' · pinned' : ''}`), ...(r.note ? [el('p', 'say', r.note)] : [])], acts, null, r.ok ? '' : 'wait-ok');
+  }) : [el('p', 'empty', 'No song requests yet. New visitor requests will appear here.')]));
+}
+
 const got = () => d.given.filter(g => g.ok).reduce((a, g) => a + g.amount, 0), gotText = () => `₹${num(got())}${d.given.length === 200 ? '+' : ''}`;
 function drawGiven() {
   $('#gotSum').textContent = gotText(); $('#gotGoal').hidden = !d.gift_goal; $('#gotBar').style.width = Math.min(100, got() / (d.gift_goal || 1) * 100) + '%'; $('#gotOf').textContent = `of ₹${num(d.gift_goal)} for ${d.gift_for}`;
@@ -231,10 +257,11 @@ function drawHome() {
   const pic = d.photos?.[0] || '/img/boy1.jpg'; if ($('#posterPic').getAttribute('src') !== pic) $('#posterPic').src = pic;
   const st = $('#state'); st.className = 'state' + (d.paused ? ' off' : closed ? ' done' : ''); st.textContent = d.paused ? 'Site is paused' : closed ? 'Voting is closed' : 'Site is live';
   // waiting for him
-  const wt = d.tips.filter(t => !t.ok).length, wr = d.replies.filter(r => !r.ok).length, wg = d.given.filter(g => !g.ok).length, todo = [];
+  const wt = d.tips.filter(t => !t.ok).length, wr = d.replies.filter(r => !r.ok).length, wg = d.given.filter(g => !g.ok).length, ws = (d.song_requests || []).filter(r => !r.ok).length, todo = [];
   if (wt || wr) todo.push(row('tips', [wt && many(wt, 'tip'), wr && many(wr, 'reply', 'replies')].filter(Boolean).join(' and ') + ` ${wt + wr === 1 ? 'needs' : 'need'} your OK`, 'Hidden from the site until then', 'Tips'));
   if (wg) todo.push(row('gift', `${many(wg, 'gift')} to check`, 'Is the money in your UPI app?', 'Gift fund', 'given'));
-  $('#todo').classList.toggle('has', !!todo.length); $('#todoRows').replaceChildren(...(todo.length ? todo : [el('p', 'sub', 'All clear. New tips, replies and gifts show up here.')]));
+  if (ws) todo.push(row('songs', `${many(ws, 'song request')} to check`, 'Approve, pin or delete visitor requests', 'Song requests'));
+  $('#todo').classList.toggle('has', !!todo.length); $('#todoRows').replaceChildren(...(todo.length ? todo : [el('p', 'sub', 'All clear. New tips, replies, gifts and song requests show up here.')]));
   // real votes
   [['accept', 1], ['propose', 2]].forEach(([k, i]) => { const [a, b] = d.polls[k], p = a + b ? Math.round(a / (a + b) * 100) : 0; $('#s' + i).textContent = a + b ? p + '%' : ''; $('#b' + i).style.width = p + '%'; $('#n' + i).textContent = a + b ? `${num(a)} haan, ${num(b)} naa` : 'No real votes yet'; });
   const top = Math.max(...d.days.map(x => x[1])), all = d.days.reduce((a, x) => a + x[1], 0); $('#days').hidden = $('.days-x').hidden = !all;
@@ -247,10 +274,10 @@ function drawHome() {
   $('#setup').hidden = done === need.length; $('#steps').setAttribute('aria-label', `${done} of ${need.length} done`); $('#steps').replaceChildren(...need.map((_, i) => { const h = ico('her'); if (i < done) h.classList.add('full-h'); return h; }), el('span', '', `${done} of ${need.length} done`));
   $('#setupRows').replaceChildren(...need.filter(x => !x[1]).map(([i, , ...x]) => row(i, ...x)));
   // Menu page: every section with how it stands right now
-  const says = { Basics: `${d.name}, ${date.replace(/^\w+,? /, '')}`, Photos: d.photos?.length ? `${d.photos.length} of 4` : 'None yet, drawings show', Story: d.story?.length ? many(d.story.length, 'moment') : 'Empty, so it is off the page', Songs: d.songs.length ? `${many(d.songs.length, 'song')} on the radio` : 'None yet, a guitar tune plays', Updates: d.updates.length ? `${num(d.updates.length)} posted` : 'None yet', Poll: `${d.ways.length} options, ${many(d.ways_state.reduce((a, w) => a + w[1], 0), 'real vote')}`,
+  const says = { Basics: `${d.name}, ${date.replace(/^\w+,? /, '')}`, Photos: d.photos?.length ? `${d.photos.length} of 4` : 'None yet, drawings show', Story: d.story?.length ? many(d.story.length, 'moment') : 'Empty, so it is off the page', Songs: d.songs.length ? `${many(d.songs.length, 'song')} on the radio` : 'None yet, a guitar tune plays', 'Song requests': `${num(ws)} waiting · ${num((d.song_requests || []).length)} total`, Updates: d.updates.length ? `${num(d.updates.length)} posted` : 'None yet', Poll: `${d.ways.length} options, ${many(d.ways_state.reduce((a, w) => a + w[1], 0), 'real vote')}`,
     Samples: d.demo ? `On, ${num(d.demo_n)} votes` : 'Off', 'Bad words': `${num(d.words_n)} blocked`, Security: mfaOn() ? '2-step login is on' : '2-step login is off' };
   $('#menu').replaceChildren(...GROUPS.slice(2).flatMap(([t, l]) => { const b = el('div', 'box rows'); b.append(...l.map(n => row(ICON[n], n, says[n], n))); return [el('h2', 'grp', t), b]; }));
-  const badge = (t, n) => $$(`.nav[data-go="${t}"]`).forEach(b => { b.dataset.n = n || ''; b.setAttribute('aria-label', b.textContent + (n ? `, ${n} waiting` : '')); }); badge('Tips', wt + wr); badge('Gift fund', wg);
+  const badge = (t, n) => $$(`.nav[data-go="${t}"]`).forEach(b => { b.dataset.n = n || ''; b.setAttribute('aria-label', b.textContent + (n ? `, ${n} waiting` : '')); }); badge('Tips', wt + wr); badge('Gift fund', wg); badge('Song requests', ws);
 }
 $('#shareSite').onclick = async () => { const url = location.origin + '/'; if (navigator.share) return navigator.share({ title: 'Will she say yes?', url }).catch(() => {}); try { await navigator.clipboard.writeText(url); toast('Link copied ✓'); } catch { prompt('Copy the link', url); } };
 let moment = null, pic = '', dk = 'tip';
