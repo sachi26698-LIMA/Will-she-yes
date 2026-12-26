@@ -87,7 +87,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
 | `site/admin.html` | 24657 | `4566515c876cc5ca3443474af7427faf383ded5ec6c4063a1f16927de83be497` |
 | `site/admin.js` | 46565 | `69adbc56f9f088022f4bbb2c2e6b465a2ff54c647cc49ee0f1fb0a0f5cf68c3a` |
-| `site/app.js` | 58648 | `36aa8943ac934b8d28b645d625845bfbf2e080f548b8cd904f30ebaa2ba8e733` |
+| `site/app.js` | 59219 | `2333448dd82d6cf971dfdbde3a23fbcec49d5b4cd2d37200ad763744b457d7e5` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
 | `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
@@ -102,7 +102,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/quiz-user.js` | 26295 | `760005561b0bdbaf210cd649657cf7a911f04979edb1da4a035645d657f78736` |
 | `site/quiz.html` | 5539 | `25311aa1dbafb797fb49b44d34dc7b6fbd22fb3ab6ff67c683d018e407083aa6` |
 | `site/quiz.js` | 5259 | `4c6f92bb2bbce6aedf4412e52fab270f5c8f92847beeb4cc1ed4424230613434` |
-| `site/style.css` | 39850 | `7e18a1f5618f0d0686c87b0452ecec882e4c0384fcc0c987d649a212f13a7bf1` |
+| `site/style.css` | 39880 | `d38da317e87388039674e1b20cc03b75582029a62080e102432a98d29132f7ff` |
 
 <!-- AUTO-MANIFEST-END -->
 

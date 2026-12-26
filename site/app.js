@@ -143,10 +143,13 @@ function renderSongRequests(force = false) {
   const empty = () => { const e = el('div', 'empty'); e.append(el('b', '', 'No requests yet'), 'Be the first to suggest a song.'); return e; };
   const items = list.length ? list.map(r => {
     const id = +r.id, voted = songReqVotes.has(id), item = el('article', 'tip song-request'), main = el('div'), who = el('p', 'who', r.title || 'Song'), foot = el('div', 'foot'), acts = el('span', 'acts');
+    item.dataset.songOpen = id; item.title = 'Tap to start a new song request';
     if (r.artist) who.append(el('span', 'tag', r.artist));
     const b = el('button', 'ract', `${voted ? '♥' : '♡'} ${fmt(r.votes)}`);
     b.type = 'button'; b.dataset.songVote = id; b.setAttribute('aria-label', `${voted ? 'Remove upvote from' : 'Upvote'} ${r.title || 'song'}`); b.setAttribute('aria-pressed', voted); b.disabled = !canWrite() || songReqBusy;
-    acts.append(b); foot.append(el('small', '', `${r.name || 'A friend'}${r.at ? ` · ${when(r.at)}` : ''}`), acts);
+    const open = el('button', 'ract', 'New request');
+    open.type = 'button'; open.dataset.songOpen = id; open.setAttribute('aria-label', `Start a new song request like ${r.title || 'this song'}`);
+    acts.append(b, open); foot.append(el('small', '', `${r.name || 'A friend'}${r.at ? ` · ${when(r.at)}` : ''}`), acts);
     main.append(who, ...(r.note ? [el('p', 'say', r.note)] : []), foot); item.append(main); return item;
   }) : [empty()];
   box.replaceChildren(...items);
@@ -170,8 +173,17 @@ $('#songRequestForm').onsubmit = async e => {
   finally { setBusy(btn, false); btn.textContent = 'Send request 🎵'; }
 };
 $('#srName').value = store.get('name') || '';
+const openSongRequestForm = () => {
+  const form = $('#songRequestForm');
+  form.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  $('#srTitle').focus({ preventScroll: true });
+};
 $('#srList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-song-vote]'); if (!b) return;
+  const b = e.target.closest('[data-song-vote]');
+  if (!b) {
+    if (e.target.closest('[data-song-open]')) openSongRequestForm();
+    return;
+  }
   if (!canWrite()) return toast(ERR.paused); if (songReqBusy) return;
   const id = +b.dataset.songVote; songReqBusy = true; renderSongRequests(true);
   try {
