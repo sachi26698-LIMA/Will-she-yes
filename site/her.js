@@ -19,7 +19,7 @@ function yes() {
   if (h.answer === 'yes') yes(); else if (h.answer === 'no') show(5); else show(1);
 })();
 $('#openIt').onclick = async e => {
-  if (!h) return; const b = e.currentTarget; b.disabled = true;
+  if (!h) return; const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
   try { player.play(); await openEnvelope(); } catch { /* reading must still work without audio/animation */ }
   b.disabled = false;
   if (!h.letter) return show(3);
@@ -30,6 +30,7 @@ $('#openIt').onclick = async e => {
 $('#letter').onclick = () => $$('#letter span').forEach(s => s.classList.add('on'));
 $('#next1').onclick = () => show(3);
 $$('[data-a]').forEach(b => b.onclick = async () => {
+  if (b.disabled) return;
   const a = b.dataset.a; $$('[data-a]').forEach(x => x.disabled = true);
   if (await reply(a, false, false)) { if (a === 'yes') { yes(); sky.party(); } else show(5); }
   $$('[data-a]').forEach(x => x.disabled = false);
