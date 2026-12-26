@@ -45,50 +45,16 @@ small{font-size:13px;color:var(--soft);display:block}
 .bigheart:disabled,.cheer:disabled,.gcard:disabled{opacity:.5;cursor:default;animation:none}
 @media(hover:hover){.btn:not(:disabled):hover{transform:translateY(-2px)}.pink:hover{box-shadow:0 10px 30px #ff136c8c,inset 0 0 0 1px #ff4d8e}.line:hover{background:#ff6c9d1f}}
 
-/* Landing-only welcome gate: compact, contained, and free of decorative overflow. */
-body:not(.landing-page) #gate,
-body:not(.landing-page) .welcome-env{display:none!important}
-#gate{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;isolation:isolate;background:radial-gradient(80% 65% at 80% 24%,#8f174d55,transparent 70%),linear-gradient(135deg,#12020d 0%,#310522 48%,#16020e 100%);transition:opacity .8s,visibility .8s}
-body.gated #sky{z-index:0;opacity:0;visibility:hidden}
-.gate-in{position:relative;z-index:1;width:min(100%,900px);min-width:0;margin-block:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;text-align:center;transition:transform .8s var(--ease),opacity .8s}
-.gate-copy{min-width:0}
-#gate .welcome-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--gold);font:600 9px/1.4 Poppins,sans-serif;letter-spacing:.16em;animation:welcomeRise .7s var(--ease) both}
-#gate .welcome-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:gateLive 1.6s ease-in-out infinite}
-#gate h1{max-width:18ch;margin:0 auto 12px;font-size:clamp(30px,8vw,52px);line-height:1.04;letter-spacing:-.035em;overflow-wrap:anywhere;text-shadow:0 4px 28px #08010699;animation:welcomeRise .8s var(--ease) .08s both}
-#gate .welcome-highlight{display:block;color:transparent;background:linear-gradient(110deg,#fff0b8 0%,#ffc622 28%,#ff9fbd 62%,#ff4d8e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#gate .welcome-copy{max-width:42ch;margin:0 auto 16px;color:#e7b7c8;font-size:13px;line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty;animation:welcomeRise .8s var(--ease) .16s both}
-#gate .gate-actions{display:flex;justify-content:center;animation:welcomeRise .8s var(--ease) .24s both}
-#gate #enter.enter-btn{position:relative;min-width:min(100%,240px);min-height:52px;padding:13px 18px;border-radius:16px;font-size:15px;white-space:normal;background:linear-gradient(110deg,#ff136c,#ff4b8b 58%,#ffc622);box-shadow:0 10px 28px #ff136c38,inset 0 1px #ffffff55;transition:transform .25s var(--ease),box-shadow .25s}
-#gate .enter-label{min-width:0}
-#gate .enter-arrow{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#ffffff24;font-size:19px;transition:transform .25s var(--ease)}
-#gate.open{opacity:0;visibility:hidden;pointer-events:none}
-#gate.open .gate-in{transform:scale(1.04);opacity:0}
-#gate .welcome-env{order:-1;isolation:isolate;display:block;justify-self:center;width:min(62vw,220px);max-width:100%;height:auto;aspect-ratio:1.52;margin:0;perspective:900px;animation:welcomeEnvEnter .8s var(--ease) both,welcomeEnvFloat 4.5s ease-in-out .8s infinite;filter:drop-shadow(0 18px 28px #0009)}
-#gate .welcome-env .back{background:linear-gradient(145deg,#ff4d8e,#8f0a43);box-shadow:0 18px 36px #0007,inset 0 1px #ffffff55}
-#gate .welcome-env .paper{inset:7% 7% 6%;background:linear-gradient(145deg,#fff8fc,#f3b4c9);box-shadow:0 8px 20px #4d052655,inset 0 1px #fff}
-#gate .welcome-env .paper b{font:400 48px/1.1 var(--serif);color:#ff136c;text-shadow:0 0 20px #ff136c55}
-#gate .welcome-env .front{background:linear-gradient(145deg,#ff5e98,#e80f60 52%,#9e0b47);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
-#gate .welcome-env .flap{background:linear-gradient(180deg,#ffb2c8,#ff2675 58%,#c50b52);filter:drop-shadow(0 5px 6px #4d052644)}
-#gate .welcome-env .seal{inset:auto;left:50%;top:60%;width:42px;height:42px;margin:-21px;font-size:20px;background:linear-gradient(145deg,#fff0b8,#ffc622 55%,#d88a05);box-shadow:0 4px 14px #0007,inset 0 0 0 3px #ffdc78;animation:welcomeEnvBeat 1.8s ease-in-out infinite}
-#gate .welcome-env.opening{animation:welcomeEnvOpen 1s var(--ease) both;animation-play-state:running}
-#gate .welcome-env.opening .paper{transition:transform .55s var(--ease) .15s}
-@keyframes welcomeRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes gateLive{0%,38%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.25)}24%{opacity:.7;transform:scale(1)}}
-@keyframes welcomeEnvEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes welcomeEnvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes welcomeEnvBeat{0%,38%,100%{transform:scale(1)}10%{transform:scale(1.12)}24%{transform:scale(1.04)}}
-@keyframes welcomeEnvOpen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
-@media(min-width:760px){
-  #gate{padding:24px 32px}
-  .gate-in{grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:clamp(28px,5vw,64px);text-align:left}
-  #gate .welcome-env{order:initial;width:min(100%,300px)}
-  #gate h1{max-width:13ch;margin-left:0;font-size:clamp(42px,5vw,64px)}
-  #gate .welcome-copy{margin-left:0;font-size:15px}
-  #gate .gate-actions{justify-content:flex-start}
-}
-@media(max-width:350px){#gate{padding-inline:12px}#gate h1{font-size:28px}#gate .welcome-env{width:min(58vw,180px)}}
-@media(max-height:700px){#gate{padding-block:12px}.gate-in{gap:12px}#gate .welcome-kicker,#gate .welcome-copy{display:none}#gate h1{font-size:clamp(28px,5vw,42px);margin-bottom:10px}#gate .welcome-env{width:min(52vw,170px)}}
-@media(prefers-reduced-motion:reduce){#gate .gate-copy>*,#gate .welcome-env{opacity:1;transform:none}}
+/* gate */
+#gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(120vw 62vh at 50% 18%,#640538 0,#46062a 45%,#18030c 100%);transition:opacity .7s,visibility .7s}
+body.gated #sky{z-index:41}
+.gate-in{position:relative;max-width:520px;transition:transform .7s var(--ease)}
+#gate h1{font-size:clamp(34px,9.6vw,54px);margin-bottom:34px}
+#enter{font-size:21px;padding:20px 38px;position:relative}
+#enter::after{content:"";position:absolute;inset:-6px;border:3px solid var(--gold);border-radius:99px;animation:ring 1.9s ease-out infinite}
+@keyframes ring{0%{transform:scale(.98);opacity:1}70%{transform:scale(1.1,1.22);opacity:0}100%{opacity:0}}
+#gate.open{opacity:0;visibility:hidden}
+#gate.open .gate-in{transform:scale(1.15)}
 
 /* ticker */
 .ticker{display:flex;height:52px;background:#0f0208;border-bottom:1px solid var(--edge);overflow:hidden}
