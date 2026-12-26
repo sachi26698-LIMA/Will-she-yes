@@ -87,12 +87,12 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
 | `site/admin.html` | 24343 | `04d71b94aeea23888e4bf21b6ee175d119f5921a09e49ee3102d60973473e99f` |
 | `site/admin.js` | 44347 | `2470cbab34a91123fd2d0c8afd77f7188ac9c9504c1b4ea44d00a44d6820e9c9` |
-| `site/app.js` | 54209 | `87c271271dc84c76c3e5b2bcdce6a89e15940903889dc7f0f724eda19c454caa` |
+| `site/app.js` | 54531 | `856accc50de2fbabb207cd9142e8463932740ba0187e334ccf55d1c5d12ee53d` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
 | `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
-| `site/her.js` | 3277 | `13c609ebfdd3dbdd5af8a7a92e6bbd1472d1d985feb8e78132e42dbff6e3e0a9` |
+| `site/her.js` | 3327 | `11d8565b2b2af562dd9e5711caeb6cd1f5aa7f8c0a57d7545b887b09ef56d8be` |
 | `site/index.html` | 17191 | `02e26c5164c1ceaac6f90670ee64dbf317d79de14cd8e0f53f247831f5bf1cd6` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
@@ -202,6 +202,10 @@ cp /tmp/snap/<file> site/<file> && sh scripts/update-brain.sh
   and explanations consistent, preserved failed heart/cheer taps for retry,
   hardened entry/audio/error handling and UUID fallback, and fixed admin answer
   child-clicks plus her-page double submits. Main, admin and her smoke tests pass.
+- **2026-12-26** — Final reliability follow-up: coalesced overlapping state syncs
+  so older responses cannot overwrite newer ones, and added in-flight guards to
+  tip, reply, gift and private-letter actions. Focused smoke assertions cover
+  queued refresh and duplicate-submit prevention.
 
 ---
 

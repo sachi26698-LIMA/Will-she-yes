@@ -140,7 +140,7 @@ const replyForm = (() => {
   n.placeholder = 'Your name'; n.maxLength = 40; n.autocomplete = 'given-name'; n.setAttribute('aria-label', 'Your name'); t.placeholder = 'Write a reply'; t.maxLength = 200; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Your reply'); e.setAttribute('role', 'alert');
   const row = el('div', 'rrow'); row.append(t, b); f.append(n, row, e); f.parts = { n, t, b, e };
   f.onsubmit = async ev => {
-    ev.preventDefault(); const name = n.value.trim(), body = t.value.trim(), tip = replyTo; e.textContent = '';
+    ev.preventDefault(); if (b.dataset.busy === '1') return; const name = n.value.trim(), body = t.value.trim(), tip = replyTo; e.textContent = '';
     if (!canWrite()) { e.textContent = ERR.paused; return; }
     if (name.length < 2) { e.textContent = ERR.name; return n.focus(); } if (!body) return t.focus();
     setBusy(b, true);
@@ -149,7 +149,7 @@ const replyForm = (() => {
       if (s.error) e.textContent = errText(s.error);
       else {
         store.set('name', name); n.hidden = true; t.value = ''; sky.from(b, 6, .6);
-        if (s.id) { sentReps.add(s.id); repSig = ''; busy = false; toast('Reply sent 💬'); await sync(); } else { (myPend[tip] ||= []).push({ name, body, wait: true, at: new Date() }); groupReplies(); toast(`Sent! It shows once ${cfg.name} approves it`); }
+        if (s.id) { sentReps.add(s.id); repSig = ''; toast('Reply sent 💬'); await sync(); } else { (myPend[tip] ||= []).push({ name, body, wait: true, at: new Date() }); groupReplies(); toast(`Sent! It shows once ${cfg.name} approves it`); }
         renderList(true);
       }
     } catch { e.textContent = 'No connection. Your text is still here, try again.'; }
@@ -273,6 +273,7 @@ const gift = (() => {
   const close = () => { box.classList.remove('in'); document.body.classList.remove('lock'); $('#page').inert = false; setTimeout(() => { box.hidden = true; $('#gArt').classList.remove('wrapped'); }, calm ? 0 : 300); from?.focus({ preventScroll: true }); };
   const data = () => ({ p_name: $('#gName').value.trim(), p_msg: $('#gMsg').value.trim(), p_voter: voter });
   async function send(err, btn) { // tell him the money is on its way
+    if (btn.dataset.busy === '1') return;
     if (!canWrite()) { err.textContent = ERR.paused; return; }
     setBusy(btn, true); err.textContent = '';
     try {
@@ -284,7 +285,7 @@ const gift = (() => {
   }
   $('#gAmt').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); label(); };
   $('#gForm').onsubmit = async e => {
-    e.preventDefault(); const err = $('#gErr'), v = label(), who = $('#gName').value.trim(), b = $('#gNext'); err.textContent = '';
+    e.preventDefault(); const err = $('#gErr'), v = label(), who = $('#gName').value.trim(), b = $('#gNext'); if (b.dataset.busy === '1') return; err.textContent = '';
     if (!canWrite()) { err.textContent = ERR.paused; return; }
     if (v < 1 || v > 200000) { err.textContent = ERR.amount; return $('#gAmt').focus(); } if (who.length < 2) { err.textContent = ERR.name; return $('#gName').focus(); }
     if (paid) return send(err, b); setBusy(b, true);
@@ -483,9 +484,11 @@ async function loadPhotos() {
 
 /* ---------- sync ---------- */
 const link = location.origin + '/';
-let sig = '', busy = false;
+let sig = '', busy = false, syncAgain = false;
 async function sync() {
-  if (busy) return; busy = true;
+  // Coalesce refreshes instead of letting an older response overwrite a newer one.
+  if (busy) { syncAgain = true; return; }
+  busy = true;
   try {
     const s = await rpc('get_state', { p_after: tips[0]?.id || 0, p_voter: voter });
     if (!s?.cfg || !s.polls || !Array.isArray(s.tips) || !Array.isArray(s.rv) || !Array.isArray(s.gv)) throw new Error('bad state');
@@ -507,7 +510,10 @@ async function sync() {
     if (unsent && canWrite() && !sendT && !heartBusy) sendT = setTimeout(flushHearts, 300);
     if (cheerOut.some(Boolean) && canWrite() && !cheerT && !cheering) cheerT = setTimeout(flushCheers, 300);
   } catch (e) { console.warn('sync', e); if (!cfg) $('#list').replaceChildren(el('div', 'empty', 'Could not connect. Trying again...')); }
-  finally { busy = false; }
+  finally {
+    busy = false;
+    if (syncAgain) { syncAgain = false; setTimeout(sync, 0); }
+  }
 }
 slides(stock.slice(0, 1)); sync();
 setInterval(() => { if (!document.hidden) sync(); }, 12000);
@@ -622,6 +628,7 @@ $('#tPic').onchange = async e => { const f = e.target.files[0]; e.target.value =
 $('#tName').value = store.get('name') || '';
 $('#tipForm').onsubmit = async e => {
   e.preventDefault(); const err = $('#tErr'), btn = $('#tSend'), name = $('#tName').value.trim(), body = $('#tBody').value.trim();
+  if (btn.dataset.busy === '1') return;
   err.textContent = '';
   if (!canWrite()) { err.textContent = ERR.paused; return; }
   if (name.length < 2 || body.length < 2) { err.textContent = ERR.bad; (name.length < 2 ? $('#tName') : $('#tBody')).focus(); return; }
@@ -632,7 +639,7 @@ $('#tipForm').onsubmit = async e => {
     else {
       sentId = s.id; if (s.tid) store.set('mytips', JSON.stringify([...myTips(), s.tid].slice(-50))); sky.from(btn); $('#tBody').value = ''; store.set('name', name); toast(s.id ? 'Sent! Your lantern is in the sky 💖' : `Sent! It shows here once ${cfg.name} approves it 💖`);
       if (filter && filter !== kind) $('[data-f=""]').click();
-      busy = false; await sync(); $('#list').scrollTop = 0;
+      await sync(); $('#list').scrollTop = 0;
     }
   } catch { err.textContent = 'No connection. Your text is still here, try again.'; }
   finally { setBusy(btn, false); btn.textContent = 'Send it 💖'; }
