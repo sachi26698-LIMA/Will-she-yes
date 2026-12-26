@@ -19,7 +19,9 @@ function yes() {
   if (h.answer === 'yes') yes(); else if (h.answer === 'no') show(5); else show(1);
 })();
 $('#openIt').onclick = async e => {
-  e.currentTarget.disabled = true; player.play(); await openEnvelope();
+  if (!h) return; const b = e.currentTarget; b.disabled = true;
+  try { player.play(); await openEnvelope(); } catch { /* reading must still work without audio/animation */ }
+  b.disabled = false;
   if (!h.letter) return show(3);
   show(2); const box = $('#letter'), words = (h.letter + `\n\n${h.name}`).split(/(\s+)/);
   box.replaceChildren(...words.map(w => el('span', calm ? 'on' : '', w)));
@@ -32,6 +34,6 @@ $$('[data-a]').forEach(b => b.onclick = async () => {
   if (await reply(a, false, false)) { if (a === 'yes') { yes(); sky.party(); } else show(5); }
   $$('[data-a]').forEach(x => x.disabled = false);
 });
-$('#tell').onclick = async () => { if (await reply('yes', true, $('#photoOk').checked)) { yes(); sky.party(); toast('It is live on the site 🎉'); } };
-$('#quiet').onclick = async () => { const was = h.public; if (await reply('yes', false, false)) { yes(); toast(was ? 'Taken off the site ✓' : `Just between you and ${h.name} ✓`); } };
+$('#tell').onclick = async e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; try { if (await reply('yes', true, $('#photoOk').checked)) { yes(); sky.party(); toast('It is live on the site 🎉'); } } finally { b.disabled = false; } };
+$('#quiet').onclick = async e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; const was = h.public; try { if (await reply('yes', false, false)) { yes(); toast(was ? 'Taken off the site ✓' : `Just between you and ${h.name} ✓`); } } finally { b.disabled = false; } };
 $$('[data-change]').forEach(b => b.onclick = () => show(3));

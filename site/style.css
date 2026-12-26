@@ -41,6 +41,8 @@ small{font-size:13px;color:var(--soft);display:block}
 .btn[aria-pressed=true]::before{content:"✓"}
 .btn.line[aria-pressed=true]{background:#ff6c9d30}
 .btn:disabled{opacity:.55;cursor:default}
+.pause-note{color:var(--gold);margin-top:8px}
+.bigheart:disabled,.cheer:disabled,.gcard:disabled{opacity:.5;cursor:default;animation:none}
 @media(hover:hover){.btn:not(:disabled):hover{transform:translateY(-2px)}.pink:hover{box-shadow:0 10px 30px #ff136c8c,inset 0 0 0 1px #ff4d8e}.line:hover{background:#ff6c9d1f}}
 
 /* gate */

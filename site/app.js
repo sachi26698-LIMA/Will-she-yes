@@ -1,12 +1,16 @@
-const fmt = n => n.toLocaleString('en-IN');
+const fmt = n => Number(n || 0).toLocaleString('en-IN');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-const voter = store.get('voter') || crypto.randomUUID();
+const savedVoter = store.get('voter');
+const voter = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(savedVoter || '') ? savedVoter : uid();
 store.set('voter', voter);
 const gated = () => document.body.classList.contains('gated');
 
 let cfg = null, tips = [], polls = null, mine = {}, ways = [], way = null, likes = {}, liked = new Set(), skew = 0;
 let ideas = [], cheers = null, story = [], replies = {}, repSig = '', giftSig = '', wall = { list: [], by: {} };
 let filter = '', kind = 'tip', avatar = null, photosV = -1, celebrated = false, newest = 0, sentId = 0;
+const canWrite = () => !!cfg && !cfg.paused;
+// Keep a button disabled while its own request is running, even if a sync arrives.
+const setBusy = (b, on) => { b.dataset.busy = on ? '1' : ''; b.disabled = on || !canWrite(); };
 
 /* ---------- small helpers ---------- */
 const copy = async (text, msg) => {
@@ -26,13 +30,13 @@ const roll = (node, to) => { // count-up number
 const face = t => {
   const a = el('span', 'ava');
   if (t.avatar && t.avatar.startsWith('data:image/')) { const i = el('img'); i.src = t.avatar; i.alt = ''; a.append(i); }
-  else a.textContent = ([...t.name][0] || '?').toUpperCase();
+  else a.textContent = ([...(t.name || '?')][0] || '?').toUpperCase();
   return a;
 };
 const when = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/am|pm/i, m => m.toLowerCase());
 const ago = iso => { const m = (Date.now() + skew - new Date(iso)) / 6e4; return m < 1 ? 'just now' : m < 60 ? `${m | 0} min ago` : m < 1440 ? `${m / 60 | 0} h ago` : when(iso).split(',')[0]; };
 const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
-const waiting = () => cfg.answer === 'waiting', open = () => waiting() && !cfg.paused;
+const waiting = () => cfg?.answer === 'waiting', open = () => waiting() && !cfg.paused;
 const rupees = n => '₹' + fmt(n);
 
 /* ---------- render ---------- */
@@ -67,11 +71,14 @@ function renderWays() {
   });
 }
 
-let hearts = 0, unsent = 0;
+let hearts = 0, unsent = 0, heartBusy = false, heartFails = 0, sendT = null;
 function renderHearts(bump) {
   const n = hearts + unsent, steps = [50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000], goal = steps.find(s => s > n) || Math.ceil((n + 1) / 1e5) * 1e5, prev = steps.filter(s => s <= n).pop() || 0;
   if (bump) { $('#hN').dataset.n = n; $('#hN').textContent = fmt(n); } else roll($('#hN'), n);
-  $('#hGoal').textContent = `hearts${cfg.demo ? ` (${fmt(cfg.demo * 2)} are samples)` : ''}. ${fmt(goal - n)} more to reach ${fmt(goal)}`;
+  const pending = unsent ? ` ${fmt(unsent)} waiting to send.` : '';
+  $('#hGoal').textContent = `hearts${cfg?.demo ? ` (${fmt(cfg.demo * 2)} are samples)` : ''}. ${fmt(goal - n)} more to reach ${fmt(goal)}.${pending}`;
+  $('#heartBtn').disabled = !cfg || !!cfg.paused;
+  $$('#cheers .cheer').forEach(b => { b.disabled = !cfg || !!cfg.paused; });
   $('#heartFill').style.transform = `translateY(${88 - (n - prev) / (goal - prev) * 84}px)`;
   if (bump && n === prev && n) { toast(`${fmt(n)} hearts! ${cfg.name} can feel it 💖`); sky.party(); }
 }
@@ -106,7 +113,7 @@ function renderList(force) {
   box.replaceChildren(...show.map(t => {
     const c = el('article', 'tip' + (t.id > newest ? ' new' : '')), d = el('div'), w = el('p', 'who', t.name), foot = el('div', 'foot'), acts = el('span', 'acts'), rs = replies[t.id] || [], open = replyTo === t.id;
     c.dataset.tip = t.id; w.append(el('span', 'tag ' + (t.kind === 'gift' ? 'gift' : ''), t.kind === 'gift' ? 'Gift idea' : 'Tip'));
-    const rb = act('ract', '💬 ' + (rs.length || 'Reply'), { reply: t.id }, `Reply to ${t.name}`); rb.setAttribute('aria-expanded', open);
+    const rb = act('ract', '💬 ' + (rs.length || 'Reply'), { reply: t.id }, `Reply to ${t.name}`); rb.setAttribute('aria-expanded', open); rb.disabled = !!cfg?.paused;
     acts.append(act('ract flag', '⚑', { report: 't', id: t.id }, 'Report this tip'), rb, act('like', '', { like: t.id }, 'Like this tip from ' + t.name));
     foot.append(el('small', '', ago(t.at)), acts); d.append(w, el('p', '', t.body), foot);
     if (rs.length || open) {
@@ -127,24 +134,26 @@ function renderList(force) {
 
 /* ---------- replies: people talk under a tip ---------- */
 let replyTo = 0, newRep = 0; const myPend = {};
-const myTips = () => { try { return JSON.parse(store.get('mytips')) || []; } catch { return []; } };
+const myTips = () => { try { const v = JSON.parse(store.get('mytips')); return Array.isArray(v) ? v : []; } catch { return []; } };
 const replyForm = (() => {
   const f = el('form', 'rform'), n = el('input'), t = el('input'), b = el('button', 'btn pink', 'Send'), e = el('p', 'err'); f.noValidate = true;
   n.placeholder = 'Your name'; n.maxLength = 40; n.autocomplete = 'given-name'; n.setAttribute('aria-label', 'Your name'); t.placeholder = 'Write a reply'; t.maxLength = 200; t.autocomplete = 'off'; t.setAttribute('aria-label', 'Your reply'); e.setAttribute('role', 'alert');
   const row = el('div', 'rrow'); row.append(t, b); f.append(n, row, e); f.parts = { n, t, b, e };
   f.onsubmit = async ev => {
     ev.preventDefault(); const name = n.value.trim(), body = t.value.trim(), tip = replyTo; e.textContent = '';
-    if (name.length < 2) { e.textContent = ERR.name; return n.focus(); } if (!body) return t.focus(); b.disabled = true;
+    if (!canWrite()) { e.textContent = ERR.paused; return; }
+    if (name.length < 2) { e.textContent = ERR.name; return n.focus(); } if (!body) return t.focus();
+    setBusy(b, true);
     try {
       const s = await rpc('add_reply', { p_tip: tip, p_name: name, p_body: body, p_voter: voter });
-      if (s.error) e.textContent = ERR[s.error];
+      if (s.error) e.textContent = errText(s.error);
       else {
         store.set('name', name); n.hidden = true; t.value = ''; sky.from(b, 6, .6);
         if (s.id) { sentReps.add(s.id); repSig = ''; busy = false; toast('Reply sent 💬'); await sync(); } else { (myPend[tip] ||= []).push({ name, body, wait: true, at: new Date() }); groupReplies(); toast(`Sent! It shows once ${cfg.name} approves it`); }
         renderList(true);
       }
     } catch { e.textContent = 'No connection. Your text is still here, try again.'; }
-    b.disabled = false;
+    finally { setBusy(b, false); }
   };
   f.addEventListener('focusout', () => setTimeout(() => { if (renderList.late && !f.contains(document.activeElement)) renderList(); }, 250));
   return f;
@@ -155,6 +164,7 @@ function groupReplies() {
   for (const [tip, l] of Object.entries(myPend)) { myPend[tip] = l.filter(p => !allReps.some(r => r.tip == tip && r.name === p.name && r.body === p.body)); if (myPend[tip].length) (replies[tip] ||= []).push(...myPend[tip]); }
 }
 function openReply(id, to) {
+  if (!canWrite()) return toast(ERR.paused);
   const same = replyTo === id && !to; replyTo = same ? 0 : id; const { n, t, e } = replyForm.parts; e.textContent = ''; n.value ||= store.get('name') || ''; n.hidden = !!store.get('name');
   if (to && !t.value.startsWith('@')) t.value = `@${to} ` + t.value; renderList(true);
   if (replyTo) { (n.hidden ? t : n).focus({ preventScroll: true }); replyForm.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
@@ -171,6 +181,20 @@ let popT;
 function popTip(t, go) { // a fresh tip slides in for a few seconds
   const p = $('#tipPop'), d = el('div'); p.classList.toggle('tap', !!go); p.onclick = go ? () => { p.classList.remove('show'); go(); } : null; d.append(el('b', '', t.name), el('span', '', t.body));
   p.replaceChildren(face(t), d); p.classList.add('show'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('show'), go ? 9000 : 5000);
+}
+
+function renderInteraction() {
+  if (!cfg) return;
+  const blocked = !!cfg.paused;
+  document.body.classList.toggle('paused', blocked);
+  for (const [id, text] of [['pauseNote', 'Site is paused for a while. You can look around; votes, tips and hearts will open again soon.'], ['tipState', 'Sending is paused for a while. Your draft is safe here; come back soon.']]) {
+    const n = $('#' + id); if (!n) continue; n.hidden = !blocked; n.textContent = blocked ? text : '';
+  }
+  const disable = selector => $$(selector).forEach(b => { b.disabled = blocked || b.dataset.busy === '1'; });
+  disable('#tSend, #ideaBtn, #addPic, #paidBtn, #heartBtn, #cheers .cheer, [data-reply], #shelf .gcard');
+  if (blocked) { $('#gNext').disabled = true; $('#gDone').disabled = true; }
+  else { $('#gNext').disabled = $('#gNext').dataset.busy === '1'; $('#gDone').disabled = $('#gDone').dataset.busy === '1'; }
+  replyForm.parts.b.disabled = blocked || replyForm.parts.b.dataset.busy === '1';
 }
 
 function renderCfg() {
@@ -223,7 +247,7 @@ function upiPick(tabs, use) { // one chip per UPI ID, the first is chosen
 function renderShelf() {
   const key = JSON.stringify([cfg.gifts, wall.by]); if (renderShelf.k === key) return; renderShelf.k = key;
   $('#shelf').replaceChildren(...cfg.gifts.map((g, i) => {
-    const b = el('button', 'gcard'), im = el('img'), pic = el('span', 'gpic'), n = wall.by[i]; im.src = `/img/gift${i}.jpg`; im.alt = ''; im.loading = 'lazy'; im.width = im.height = 560;
+    const b = el('button', 'gcard'), im = el('img'), pic = el('span', 'gpic'), n = wall.by[i]; b.disabled = !!cfg?.paused; im.src = `/img/gift${i}.jpg`; im.alt = ''; im.loading = 'lazy'; im.width = im.height = 560;
     pic.append(im); b.style.setProperty('--i', i); b.append(pic, el('b', 'gname', g.n), el('span', 'gprice', 'Give ' + rupees(g.a))); if (n) b.append(el('span', 'given', `${fmt(n)} given`));
     b.onclick = () => openGift(i, b); return b;
   }));
@@ -231,8 +255,8 @@ function renderShelf() {
 function renderWall() {
   const none = !wall.list.length; $('#wallSub').textContent = none ? '' : 'Every one of these reached him. Thank you!';
   $('#wall').replaceChildren(...(none ? [el('li', 'empty')] : wall.list.map(g => {
-    const li = el('li'), im = el(g.item == null ? 'span' : 'img', 'gthumb', g.item == null ? '🎁' : null), d = el('div'); if (g.item != null) { im.src = `/img/gift${g.item}.jpg`; im.alt = ''; }
-    d.append(el('p', 'who', g.name), el('small', '', `gave ${g.item == null ? 'a gift' : cfg.gifts[g.item].n.toLowerCase()} · ${when(g.at).split(',')[0]}`)); if (g.msg) d.append(el('p', '', g.msg)); li.append(im, d); return li;
+    const li = el('li'), im = el(g.item == null ? 'span' : 'img', 'gthumb', g.item == null ? '🎁' : null), d = el('div'), giftName = g.item == null ? 'a gift' : (cfg.gifts?.[g.item]?.n || 'gift').toLowerCase(); if (g.item != null) { im.src = `/img/gift${g.item}.jpg`; im.alt = ''; }
+    d.append(el('p', 'who', g.name), el('small', '', `gave ${giftName} · ${when(g.at).split(',')[0]}`)); if (g.msg) d.append(el('p', '', g.msg)); li.append(im, d); return li;
   })));
   if (none) $('#wall li').append(el('b', '', 'The first gift can be yours'), `Your name shows here once ${cfg.name} sees the payment.`);
 }
@@ -249,27 +273,29 @@ const gift = (() => {
   const close = () => { box.classList.remove('in'); document.body.classList.remove('lock'); $('#page').inert = false; setTimeout(() => { box.hidden = true; $('#gArt').classList.remove('wrapped'); }, calm ? 0 : 300); from?.focus({ preventScroll: true }); };
   const data = () => ({ p_name: $('#gName').value.trim(), p_msg: $('#gMsg').value.trim(), p_voter: voter });
   async function send(err, btn) { // tell him the money is on its way
-    btn.disabled = true; err.textContent = '';
+    if (!canWrite()) { err.textContent = ERR.paused; return; }
+    setBusy(btn, true); err.textContent = '';
     try {
-      const v = label(), s = await rpc('add_gift', { p_item: item, p_amount: v, ...data() }); if (s.error) { err.textContent = s.error === 'bad' ? ERR.amount : ERR[s.error]; return; }
+      const v = label(), s = await rpc('add_gift', { p_item: item, p_amount: v, ...data() }); if (s.error) { err.textContent = s.error === 'bad' ? ERR.amount : errText(s.error); return; }
       store.set('name', $('#gName').value.trim()); $('#gMsg').value = ''; $('#gArt').classList.add('wrapped'); step(2); $('#gThanksHead').focus({ preventScroll: true });
       $('#gThanksText').textContent = `${cfg.name} will look for ${rupees(v)} in his UPI app. When it's there, your name goes on the gift wall.`; $('#gWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Maine ${cfg.name} ke proposal ke liye gift bheja 🎁 Tum bhi vote karo aur tip bhejo: ${link}`);
       setTimeout(() => sky.from($('#gArt'), 26), calm ? 0 : 900);
-    } catch { err.textContent = 'No connection. Try again.'; } finally { btn.disabled = false; }
+    } catch { err.textContent = 'No connection. Try again.'; } finally { setBusy(btn, false); }
   }
   $('#gAmt').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); label(); };
   $('#gForm').onsubmit = async e => {
     e.preventDefault(); const err = $('#gErr'), v = label(), who = $('#gName').value.trim(), b = $('#gNext'); err.textContent = '';
+    if (!canWrite()) { err.textContent = ERR.paused; return; }
     if (v < 1 || v > 200000) { err.textContent = ERR.amount; return $('#gAmt').focus(); } if (who.length < 2) { err.textContent = ERR.name; return $('#gName').focus(); }
-    if (paid) return send(err, b); b.disabled = true;
+    if (paid) return send(err, b); setBusy(b, true);
     try { // the text is checked before any money moves
-      const s = await rpc('check_gift', data()); if (s.error) { err.textContent = ERR[s.error]; return; }
+      const s = await rpc('check_gift', data()); if (s.error) { err.textContent = errText(s.error); return; }
       const upis = [cfg.upi1, cfg.upi2].filter(Boolean), direct = upis.length > 0, note = `${cfg.gifts[item].n} from ${who}`.replace(/[^\p{L}\p{M}\p{N} ]/gu, '').slice(0, 50);
       $('#gPayHead').textContent = `Pay ${rupees(v)}`; $('#gPaySub').textContent = `It goes straight to ${cfg.name}. ${direct ? matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Scan this with any UPI app on your phone.' : 'Open your UPI app, or scan the code.' : 'It opens Razorpay in a new tab.'}`;
       $('#gQr').hidden = $('#gIdRow').hidden = $('#gTabs').hidden = !direct; const u = $('#gUpi'); u.textContent = direct ? 'Open my UPI app 📱' : 'Pay with Razorpay 💳'; u.classList.toggle('phone', direct); u.target = direct ? '' : '_blank'; if (!direct) u.href = cfg.pay_link;
       if (direct) upiPick($('#gTabs'), id => { uri = payUri(id, v, note); u.href = uri; $('#gQr').innerHTML = qrSvg(uri); $('#gId').textContent = id; });
       $('#gErr2').textContent = ''; step(1); $('#gPayHead').focus({ preventScroll: true });
-    } catch { err.textContent = 'No connection. Try again.'; } finally { b.disabled = false; }
+    } catch { err.textContent = 'No connection. Try again.'; } finally { setBusy(b, false); }
   };
   $('#gDone').onclick = e => send($('#gErr2'), e.currentTarget); $('#gBack').onclick = () => step(0); $('#gCopy').onclick = () => copy($('#gId').textContent, 'UPI ID copied ✓');
   $('#gClose').onclick = $('#gBye').onclick = close; box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
@@ -278,6 +304,7 @@ const gift = (() => {
     const f = $$('button,a[href],input', box).filter(x => x.offsetParent && !x.disabled), a = document.activeElement; if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
   });
   return (i, opener, already) => {
+    if (!canWrite()) return toast(ERR.paused);
     item = i; paid = !!already; from = opener; const g = i == null ? null : cfg.gifts[i];
     $('#gArt').className = 'g-art' + (g ? '' : ' none'); if (g) $('#gImg').src = `/img/gift${i}.jpg`; $('#gTitle').textContent = g ? g.n : 'Add your name'; $('#gSub').textContent = g ? `From you, for ${cfg.name}'s big day.` : `Tell ${cfg.name} what you sent, so he can find it and thank you.`;
     $('#gAmt').value = g ? g.a : ''; $('#gName').value ||= store.get('name') || ''; $('#gErr').textContent = ''; label(); step(0); box.hidden = false; void box.offsetWidth; box.classList.add('in'); document.body.classList.add('lock'); $('#page').inert = true;
@@ -307,28 +334,46 @@ setInterval(tick, 1000);
 
 /* ---------- live cheers: yours fly up from the button, everyone else's from the corner ---------- */
 const CHEER = [['👏', 'Clap'], ['🔥', 'Fire'], ['😍', 'Love it'], ['🌹', 'Rose'], ['🤞', 'Fingers crossed'], ['💪', 'Be strong']], cheerOut = CHEER.map(() => 0);
-let cheerT = null, cheering = false;
+let cheerT = null, cheering = false, cheerFails = 0;
 $('#cheers').append(...CHEER.map(([e, name], k) => {
   const b = el('button', 'cheer'); b.setAttribute('aria-label', name); b.append(el('span', '', e), el('small', '', '0'));
   b.onclick = () => {
-    if (!cheers) return; cheerOut[k]++; const r = b.getBoundingClientRect(); sky.fly(e, r.x + r.width / 2, r.y + 8); navigator.vibrate?.(8);
+    if (!canWrite()) return toast(ERR.paused); if (!cheers) return;
+    cheerOut[k]++; const r = b.getBoundingClientRect(); sky.fly(e, r.x + r.width / 2, r.y + 8); navigator.vibrate?.(8);
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); renderCheers(); cheerT ||= setTimeout(flushCheers, 900);
   }; return b;
 }));
-const renderCheers = () => $$('#cheers small').forEach((n, k) => n.textContent = fmt(cheers[k] + cheerOut[k]));
+const renderCheers = () => $$('#cheers small').forEach((n, k) => n.textContent = fmt((cheers?.[k] || 0) + cheerOut[k]));
 async function flushCheers() {
-  cheering = true;
-  for (let k = 0; k < 6; k++) {
-    const n = Math.min(cheerOut[k], 20); if (!n) continue;
-    try { const s = await rpc('cheer', { p_k: k, p_n: n }); if (s.error) throw s; cheerOut[k] -= n; cheers[k] = Math.max(cheers[k], s.n); }
-    catch (e) { cheerOut[k] = 0; toast(ERR[e.error] || 'No connection. Try again.'); }
+  cheerT = null; if (cheering || !cheers) return;
+  if (!canWrite()) return toast(ERR.paused);
+  cheering = true; let retry = true;
+  try {
+    for (let k = 0; k < 6; k++) {
+      const n = Math.min(cheerOut[k], 20); if (!n) continue;
+      try {
+        const s = await rpc('cheer', { p_k: k, p_n: n });
+        if (s.error) {
+          if (s.error === 'paused') { toast(ERR.paused); retry = false; break; }
+          throw s;
+        }
+        cheerOut[k] -= n; cheers[k] = Number(s.n) || 0; cheerFails = 0;
+      } catch (e) {
+        cheerFails++; toast(errText(e.error, 'No connection. Your cheers will retry.'));
+        cheerT = setTimeout(flushCheers, Math.min(30000, 1000 * 2 ** cheerFails)); break;
+      }
+    }
+  } finally {
+    cheering = false; renderCheers();
+    if (retry && !cheerT && cheerOut.some(Boolean) && canWrite()) cheerT = setTimeout(flushCheers, 900);
   }
-  cheering = false; renderCheers(); cheerT = cheerOut.some(Boolean) ? setTimeout(flushCheers, 900) : null;
 }
 function takeCheers(now) {
-  if (cheering || cheerOut.some(Boolean)) return;
-  if (cheers && !gated()) now.forEach((n, k) => { for (let i = Math.min(n - cheers[k], 6); i > 0; i--) setTimeout(() => sky.fly(CHEER[k][0], innerWidth - 45 - Math.random() * 40, innerHeight - 90), Math.random() * 9000); });
-  cheers = now; renderCheers();
+  const next = CHEER.map((_, k) => Number(now?.[k]) || 0), prev = cheers || next;
+  if (!cheering && !cheerOut.some(Boolean) && !gated()) next.forEach((n, k) => {
+    for (let i = Math.min(Math.max(n - (prev[k] || 0), 0), 6); i > 0; i--) setTimeout(() => sky.fly(CHEER[k][0], innerWidth - 45 - Math.random() * 40, innerHeight - 90), Math.random() * 9000);
+  });
+  cheers = next; renderCheers();
 }
 
 /* ---------- the crowd: one dot per vote, together they make a heart ---------- */
@@ -443,20 +488,24 @@ async function sync() {
   if (busy) return; busy = true;
   try {
     const s = await rpc('get_state', { p_after: tips[0]?.id || 0, p_voter: voter });
-    skew = new Date(s.now) - Date.now(); polls = s.polls; mine = s.mine; ways = s.ways; way = s.way; likes = s.likes; liked = new Set(s.liked);
-    const first = !cfg, changed = JSON.stringify(s.cfg) !== sig; flip = first || (cfg.demo || 0) !== (s.cfg.demo || 0); cfg = s.cfg;
+    if (!s?.cfg || !s.polls || !Array.isArray(s.tips) || !Array.isArray(s.rv) || !Array.isArray(s.gv)) throw new Error('bad state');
+    skew = new Date(s.now) - Date.now(); polls = s.polls; mine = s.mine || {}; ways = s.ways || []; way = s.way; likes = s.likes || {}; liked = new Set(s.liked || []);
+    const first = !cfg, changed = JSON.stringify(s.cfg) !== sig, flip = first || (cfg?.demo || 0) !== (s.cfg.demo || 0); cfg = s.cfg;
     if (changed) { sig = JSON.stringify(cfg); renderCfg(); }
     if (cfg.photos_v !== photosV) { photosV = cfg.photos_v; if (photosV) loadPhotos(); else slides(stock); }
-    const ids = new Set(s.ids), before = tips.length, next = [...s.tips, ...tips].filter(t => ids.has(t.id));
+    const ids = new Set(s.ids || []), before = tips.length, next = [...s.tips, ...tips].filter(t => ids.has(t.id));
     if (first) newest = next[0]?.id || 0;
     else if (s.tips[0] && s.tips[0].id !== sentId && !gated()) popTip(s.tips[0]);
     if (first || changed || s.tips.length || next.length !== before) { tips = next; renderTicker(); renderList(); renderSky(); } else renderLikes();
-    if (hearts !== s.hearts || first) { hearts = flip ? s.hearts : Math.max(s.hearts, hearts); renderHearts(); }
+    const nextHearts = Number(s.hearts) || 0;
+    if (hearts !== nextHearts || first || flip) { hearts = unsent && !flip ? Math.max(nextHearts, hearts) : nextHearts; renderHearts(); }
     if (repSig !== s.rv.join()) { repSig = s.rv.join(); await loadReplies().catch(() => { repSig = ''; }); }
     if (giftSig !== s.gv.join()) { const was = giftSig; giftSig = s.gv.join(); try { wall = await rpc('get_gifts'); renderShelf(); renderWall(); if (was && !gated() && wall.list[0]) popTip({ name: wall.list[0].name, body: 'just gave a gift 🎁' }); } catch { giftSig = ''; } }
-    renderGoal(s.gv[2]); takeCheers(s.cheers);
+    renderGoal(s.gv[2] || 0); takeCheers(s.cheers);
     $('#watch').hidden = s.watching < 2; $('#watch span').textContent = `${fmt(s.watching)} people here right now`;
-    renderNews(s.updates); renderPolls(); renderWays();
+    renderNews(s.updates || []); renderPolls(); renderWays(); renderInteraction();
+    if (unsent && canWrite() && !sendT && !heartBusy) sendT = setTimeout(flushHearts, 300);
+    if (cheerOut.some(Boolean) && canWrite() && !cheerT && !cheering) cheerT = setTimeout(flushCheers, 300);
   } catch (e) { console.warn('sync', e); if (!cfg) $('#list').replaceChildren(el('div', 'empty', 'Could not connect. Trying again...')); }
   finally { busy = false; }
 }
@@ -467,10 +516,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 /* ---------- entrance and scroll ---------- */
 $('#page').inert = true;
 $('#enter').onclick = async e => {
-  e.currentTarget.disabled = true; player.play(); await openEnvelope();
-  $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated');
-  if (cfg?.answer === 'yes' && !celebrated) { celebrated = true; sky.party(); }
-  setTimeout(sync, 2500); // replies that came while they were away
+  const b = e.currentTarget; b.disabled = true;
+  try { player.play(); await openEnvelope(); }
+  catch { /* audio or animation failure must never lock the visitor outside */ }
+  finally {
+    $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated'); b.disabled = false;
+    if (cfg?.answer === 'yes' && !celebrated) { celebrated = true; sky.party(); }
+    setTimeout(sync, 2500); // replies that came while they were away
+  }
 };
 if (!calm && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -7% 0px' });
@@ -488,47 +541,64 @@ const ERR = {
   closed: 'Voting is closed. She has answered.', paused: 'This is paused for a while. Come back soon.', slow: 'Thoda ruk ke try karo, too many from this network.', bad: 'Please add your name and a tip (2 to 280 letters).',
   link: "Links, phone numbers and UPI IDs aren't allowed here.", rude: 'No gaali here, in any language. Please say it nicely.', muted: "You used bad words 3 times, so you can't write here for 24 hours.", name: 'Please write your real name, at least 2 letters.', amount: 'Enter an amount from ₹1 to ₹2,00,000.', photo: "That photo didn't work. Try another one.",
 };
+function errText(code, fallback = 'Something went wrong. Try again.') { return ERR[code] || fallback; }
 $$('[data-poll]').forEach(p => p.addEventListener('click', async e => {
-  const b = e.target.closest('[data-choice]'); if (!b || !polls) return;
+  const b = e.target.closest('[data-choice]'); if (!b || !polls || !cfg) return;
+  if (!open()) return toast(cfg.paused ? ERR.paused : ERR.closed);
   const poll = p.dataset.poll, choice = b.dataset.choice === '1'; if (mine[poll] === choice) return toast('Your vote is already in ✓');
   const moved = poll in mine;
   $$('[data-choice]', p).forEach(x => x.disabled = true);
   try {
     const s = await rpc('cast_vote', { p_poll: poll, p_choice: choice, p_voter: voter });
-    if (s.error) toast(ERR[s.error]); else { polls = s.polls; mine[poll] = choice; if (choice) sky.from(b); toast(moved ? 'Vote changed ✓' : 'Vote counted ✓'); }
+    if (s.error) toast(errText(s.error)); else { polls = s.polls; mine[poll] = choice; if (choice) sky.from(b); toast(moved ? 'Vote changed ✓' : 'Vote counted ✓'); }
   } catch { toast('No connection. Try again.'); }
   renderPolls();
 }));
 async function pickWay(i, b) {
+  if (!cfg) return; if (!open()) return toast(cfg.paused ? ERR.paused : ERR.closed);
   if (way === i) return toast('Your pick is already in ✓');
-  try { const s = await rpc('pick_way', { p_opt: i, p_voter: voter }); if (s.error) toast(s.error === 'bad' ? 'That option just changed. Try again.' : ERR[s.error]); else { ways = s.ways; way = i; sky.from(b, 12); toast(`${cfg.name} will see this ✓`); } }
+  try { const s = await rpc('pick_way', { p_opt: i, p_voter: voter }); if (s.error) toast(s.error === 'bad' ? 'That option just changed. Try again.' : errText(s.error)); else { ways = s.ways; way = i; sky.from(b, 12); toast(`${cfg.name} will see this ✓`); } }
   catch { toast('No connection. Try again.'); }
   renderWays();
 }
 
-let sendT;
 async function flushHearts() {
-  sendT = null; const n = Math.min(unsent, 40); if (!n) return;
-  try { const s = await rpc('send_hearts', { p_n: n }); unsent -= n; if (s.error) toast(s.error === 'paused' ? ERR.paused : 'Wow, slow down! Your heart needs rest too 😅'); else hearts = Math.max(hearts, s.hearts); if (unsent) sendT = setTimeout(flushHearts, 900); }
-  catch { unsent = 0; toast('No connection. Those hearts were not sent.'); }
-  renderHearts();
+  sendT = null; if (heartBusy) return;
+  const n = Math.min(unsent, 40); if (!n || !cfg) return;
+  if (!canWrite()) return toast(ERR.paused);
+  heartBusy = true;
+  try {
+    const s = await rpc('send_hearts', { p_n: n });
+    if (s.error) {
+      if (s.error === 'paused') { toast(ERR.paused); return; }
+      heartFails++; toast(errText(s.error, 'Wow, slow down! Your heart needs rest too 😅'));
+      sendT = setTimeout(flushHearts, Math.min(30000, 1000 * 2 ** Math.min(heartFails, 5)));
+    } else {
+      unsent = Math.max(0, unsent - n); hearts = Number(s.hearts) || 0; heartFails = 0;
+      if (unsent) sendT = setTimeout(flushHearts, 900);
+    }
+  } catch {
+    heartFails++; toast('No connection. Your hearts will retry while this page is open.');
+    sendT = setTimeout(flushHearts, Math.min(30000, 1000 * 2 ** Math.min(heartFails, 5)));
+  } finally { heartBusy = false; renderHearts(); }
 }
 $('#heartBtn').onclick = e => {
-  if (!cfg) return; const b = e.currentTarget; unsent++; renderHearts(true); sky.from(b, 7, .8); navigator.vibrate?.(12);
+  if (!cfg) return; if (!canWrite()) return toast(ERR.paused);
+  const b = e.currentTarget; unsent++; renderHearts(true); sky.from(b, 7, .8); navigator.vibrate?.(12);
   b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-  if (!sendT) sendT = setTimeout(flushHearts, 900);
+  if (!sendT && !heartBusy) sendT = setTimeout(flushHearts, 900);
 };
 
 $('#list').addEventListener('click', async e => {
   const rp = e.target.closest('[data-reply]'); if (rp) return openReply(+rp.dataset.reply, rp.dataset.to);
   const fl = e.target.closest('[data-report]'); if (fl) {
     if (!confirm('Report this as rude or fake? Three reports hide it until it is checked.')) return;
-    try { const s = await rpc('report', { p_kind: fl.dataset.report, p_id: +fl.dataset.id, p_voter: voter }); toast(s.error ? ERR.slow : 'Reported. Thank you.'); fl.disabled = true; } catch { toast('No connection. Try again.'); } return;
+    try { const s = await rpc('report', { p_kind: fl.dataset.report, p_id: +fl.dataset.id, p_voter: voter }); if (s.error) toast(errText(s.error)); else { fl.disabled = true; toast('Reported. Thank you.'); } } catch { toast('No connection. Try again.'); } return;
   }
   const b = e.target.closest('[data-like]'); if (!b) return; const id = +b.dataset.like; b.disabled = true;
-  try { const s = await rpc('like_tip', { p_tip: id, p_voter: voter }); if (s.error) toast(ERR.slow); else { likes[id] = s.likes; s.on ? liked.add(id) : liked.delete(id); renderLikes(); if (s.on) b.classList.add('hit'); } }
+  try { const s = await rpc('like_tip', { p_tip: id, p_voter: voter }); if (s.error) toast(errText(s.error)); else { likes[id] = s.likes; s.on ? liked.add(id) : liked.delete(id); renderLikes(); if (s.on) b.classList.add('hit'); } }
   catch { toast('No connection. Try again.'); }
-  b.disabled = false;
+  finally { b.disabled = false; }
 });
 
 $$('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; $$('[data-kind]').forEach(x => x.classList.toggle('hot', x === b)); press($$('[data-kind]'), x => x === b); if (!$('#ideas').hidden) showIdeas(); });
@@ -536,29 +606,36 @@ $$('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; $$('[data-
 /* ideas to borrow: tap one, change it, send it with your own name */
 let ideaAt = 0, lastIdea = '';
 async function showIdeas() {
-  if (!ideas.length) ideas = await rpc('get_demo').catch(() => []); const l = ideas.filter(t => t.k === kind); if (!l.length) return toast('No ideas right now. Write your own 💖');
-  const box = $('#ideas'), three = [0, 1, 2].slice(0, l.length).map(i => l[(ideaAt + i) % l.length]); ideaAt += 3; box.hidden = false; $('#ideaBtn').textContent = '💡 More ideas'; $('#ideaBtn').setAttribute('aria-expanded', true);
-  box.replaceChildren(...three.map(t => { const b = el('button', '', t.b); b.type = 'button'; b.onclick = () => { const x = $('#tBody'), own = x.value.trim(); x.value = !own || own === lastIdea ? t.b : (own + ' ' + t.b).slice(0, 280); lastIdea = t.b; box.hidden = true; $('#ideaBtn').textContent = '💡 Give me another idea'; $('#ideaBtn').setAttribute('aria-expanded', false); x.focus(); }; return b; }));
+  if (!canWrite()) return toast(ERR.paused);
+  try {
+    if (!ideas.length) { const r = await rpc('get_demo'); ideas = Array.isArray(r) ? r : []; }
+    if (!canWrite()) return;
+    const l = ideas.filter(t => t && t.k === kind && typeof t.b === 'string'); if (!l.length) return toast('No ideas right now. Write your own 💖');
+    const box = $('#ideas'), three = [0, 1, 2].slice(0, l.length).map(i => l[(ideaAt + i) % l.length]); ideaAt += 3; box.hidden = false; $('#ideaBtn').textContent = '💡 More ideas'; $('#ideaBtn').setAttribute('aria-expanded', true);
+    box.replaceChildren(...three.map(t => { const b = el('button', '', t.b); b.type = 'button'; b.onclick = () => { const x = $('#tBody'), own = x.value.trim(); x.value = !own || own === lastIdea ? t.b : (own + ' ' + t.b).slice(0, 280); lastIdea = t.b; box.hidden = true; $('#ideaBtn').textContent = '💡 Give me another idea'; $('#ideaBtn').setAttribute('aria-expanded', false); x.focus(); }; return b; }));
+  } catch { toast('No connection. Try again for ideas.'); }
 }
-$('#ideaBtn').onclick = () => { if (!ideaAt) ideaAt = Math.random() * 40 | 0; showIdeas(); };
+$('#ideaBtn').onclick = () => { if (!canWrite()) return toast(ERR.paused); if (!ideaAt) ideaAt = Math.random() * 40 | 0; showIdeas(); };
 const setAva = d => { avatar = d; const p = $('#avaPrev'); p.replaceChildren(); if (d) { const i = el('img'); i.src = d; i.alt = 'Your photo'; p.append(i); } else p.textContent = '🙂'; $('#addPic').textContent = d ? 'Remove photo' : 'Add your photo'; };
 $('#addPic').onclick = () => avatar ? setAva(null) : $('#tPic').click();
 $('#tPic').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { setAva(await shrink(f, 96, 96, .72)); } catch { toast(ERR.photo); } };
 $('#tName').value = store.get('name') || '';
 $('#tipForm').onsubmit = async e => {
   e.preventDefault(); const err = $('#tErr'), btn = $('#tSend'), name = $('#tName').value.trim(), body = $('#tBody').value.trim();
-  err.textContent = ''; if (!name || body.length < 2) { err.textContent = ERR.bad; (name ? $('#tBody') : $('#tName')).focus(); return; }
-  btn.disabled = true; btn.textContent = 'Sending...';
+  err.textContent = '';
+  if (!canWrite()) { err.textContent = ERR.paused; return; }
+  if (name.length < 2 || body.length < 2) { err.textContent = ERR.bad; (name.length < 2 ? $('#tName') : $('#tBody')).focus(); return; }
+  setBusy(btn, true); btn.textContent = 'Sending...';
   try {
     const s = await rpc('add_tip', { p_kind: kind, p_name: name, p_body: body, p_avatar: avatar, p_voter: voter });
-    if (s.error) err.textContent = ERR[s.error];
+    if (s.error) err.textContent = errText(s.error);
     else {
       sentId = s.id; if (s.tid) store.set('mytips', JSON.stringify([...myTips(), s.tid].slice(-50))); sky.from(btn); $('#tBody').value = ''; store.set('name', name); toast(s.id ? 'Sent! Your lantern is in the sky 💖' : `Sent! It shows here once ${cfg.name} approves it 💖`);
       if (filter && filter !== kind) $('[data-f=""]').click();
       busy = false; await sync(); $('#list').scrollTop = 0;
     }
   } catch { err.textContent = 'No connection. Your text is still here, try again.'; }
-  btn.disabled = false; btn.textContent = 'Send it 💖';
+  finally { setBusy(btn, false); btn.textContent = 'Send it 💖'; }
 };
 $('#copyLink').onclick = () => copy(link, 'Link copied ✓');
 $('#copyUpi').onclick = () => copy($('#upiId').textContent, 'UPI ID copied ✓');

@@ -100,7 +100,7 @@ const talk = async (what, more, msg) => { const r = await call('admin_talk', { p
 const flagged = n => n ? [el('p', 'bad', `⚑ Reported by ${n} ${n === 1 ? 'person' : 'people'}`)] : [];
 // one look for everything in a list: picture, text, then the actions under it
 const card = (text, acts = [], pic, cls = '') => { const a = el('article', 'tip ' + cls), m = el('div'), f = el('div', 'acth'); if (pic) a.append(pic); f.append(...acts); m.append(...text); if (acts.length) m.append(f); a.append(m); return a; };
-const face = t => { const i = el('span', 'ava'); if (t.avatar) { const im = el('img'); im.src = t.avatar; im.alt = ''; i.append(im); } else i.textContent = [...t.name][0].toUpperCase(); i.setAttribute('aria-hidden', 'true'); return i; };
+const face = t => { const i = el('span', 'ava'); if (t.avatar) { const im = el('img'); im.src = t.avatar; im.alt = ''; i.append(im); } else i.textContent = [...(t.name || '?')][0].toUpperCase(); i.setAttribute('aria-hidden', 'true'); return i; };
 const TF = { All: () => true, Waiting: (t, rs) => !t.ok || rs.some(r => !r.ok), Reported: (t, rs) => t.rep || rs.some(r => r.rep), 'Gift ideas': t => t.kind === 'gift' }; let tf = 'All';
 function drawTips() {
   const of = t => d.replies.filter(r => r.tip === t.id), left = k => d.tips.filter(t => TF[k](t, of(t)));
@@ -122,8 +122,8 @@ const got = () => d.given.filter(g => g.ok).reduce((a, g) => a + g.amount, 0), g
 function drawGiven() {
   $('#gotSum').textContent = gotText(); $('#gotGoal').hidden = !d.gift_goal; $('#gotBar').style.width = Math.min(100, got() / (d.gift_goal || 1) * 100) + '%'; $('#gotOf').textContent = `of ₹${num(d.gift_goal)} for ${d.gift_for}`;
   $('#given').replaceChildren(...(d.given.length ? d.given.map(g => {
-    const pic = el('img', 'gpix'), who = el('p', 'who', g.name); pic.alt = ''; pic.src = `/img/gift${g.item ?? 5}.jpg`; who.append(el('b', 'cash', '₹' + num(g.amount)));
-    return card([who, el('small', '', `${g.item == null ? 'Own amount' : d.gifts[g.item].n} · ${when(g.at)}${g.ok ? ' · on the wall ✓' : ''}`), ...(g.msg ? [el('p', 'say', g.msg)] : [])],
+    const pic = el('img', 'gpix'), who = el('p', 'who', g.name), item = g.item != null && d.gifts?.[g.item] ? g.item : 5, giftName = g.item == null ? 'Own amount' : d.gifts?.[g.item]?.n || 'Gift'; pic.alt = ''; pic.src = `/img/gift${item}.jpg`; who.append(el('b', 'cash', '₹' + num(g.amount)));
+    return card([who, el('small', '', `${giftName} · ${when(g.at)}${g.ok ? ' · on the wall ✓' : ''}`), ...(g.msg ? [el('p', 'say', g.msg)] : [])],
       [g.ok ? btn('del soft', 'Take off the wall', () => talk('gift_ok', { p_id: g.id }, 'Taken off the wall')) : btn('btn gold', 'Money received ✓', () => talk('gift_ok', { p_id: g.id }, 'On the gift wall now 🎁')),
       btn('del soft', 'Delete', async () => { if (await ask(`Delete this entry from ${g.name}?`)) talk('gift_del', { p_id: g.id }, 'Deleted ✓'); })], pic, g.ok ? '' : 'wait-ok');
   }) : [el('p', 'empty', 'No gifts yet. Share the page to get the first one.')]));
@@ -200,7 +200,7 @@ $('#addSong').onclick = async () => {
     for (let i = 0; i < fade; i++) { const g = i / fade; if (inn) { l[i] *= g; r[i] *= g; } if (outt) { l[n - 1 - i] *= g; r[n - 1 - i] *= g; } }
     blob = await new Promise((ok, no) => { const w = new Worker('/mp3-worker.js'); w.onerror = no; w.onmessage = e => { if (e.data.blob) { w.terminate(); ok(e.data.blob); } else fill.style.width = e.data.p * 80 + '%'; }; w.postMessage({ l, r, rate: buf.sampleRate, kbps: 96 }, [l.buffer, r.buffer]); }); }
     if (blob.size > 12.5e6) throw new Error('big');
-    b.textContent = 'Uploading...'; const s = { path: crypto.randomUUID() + ext }, t = await auth.token(); if (!t) { signOut('Please log in again'); throw new Error('said'); }
+    b.textContent = 'Uploading...'; const s = { path: uid() + ext }, t = await auth.token(); if (!t) { signOut('Please log in again'); throw new Error('said'); }
     const up = await fetch(`${SB.url}/storage/v1/object/songs/${s.path}`, { method: 'POST', headers: { apikey: SB.key, authorization: 'Bearer ' + t, 'content-type': blob.type, 'cache-control': 'max-age=31536000' }, body: blob }); if (!up.ok) throw new Error('upload');
     fill.style.width = '95%'; if (!await act('song_add', { p_text: s.path + '|' + $('#songTitle').value, p_secs: secs })) throw new Error('said');
     fill.style.width = '100%'; closeEditor(); toast('Song added ✓ It is live on the site'); await load(false);
@@ -214,7 +214,7 @@ const letterLen = () => `${num($('#letter').value.length)} of 1,500 letters`; $(
 $('#newsForm').onsubmit = async e => { e.preventDefault(); if (await act('update_add', { p_text: $('#newsBody').value })) { $('#newsBody').value = ''; toast('Posted ✓'); load(false); } };
 $('#waysForm').onsubmit = async e => { e.preventDefault(); const f = e.currentTarget; const ways = $$('#wayInputs input').map(i => i.value.trim()).filter(Boolean); if (ways.length < 2) return toast(ERR.ways); if (JSON.stringify(ways) === JSON.stringify(d.ways)) { clean(f); return toast('Nothing changed'); } if (!d.ways_state.some(w => w[1]) || await ask('This clears the votes on this poll. Go ahead?', 'Clear and save')) save({ ways }, 'Saved ✓', f); };
 $('#answer').onclick = async e => {
-  const a = e.target.dataset.a; if (!a || a === d.answer) return;
+  const b = e.target.closest('[data-a]'), a = b?.dataset.a; if (!d || !a || a === d.answer) return;
   const q = { yes: (d.her_answer === 'yes' && !d.her_public ? 'She asked to keep it between you two. Announce anyway? ' : '') + 'Tell everyone she said YES? Her name, and her photo if allowed, become public.', no: 'Tell everyone she said no? Voting will close.', waiting: 'Go back to waiting? Voting opens again.' }[a];
   if (await ask(q, { yes: 'Tell everyone', no: 'Tell everyone', waiting: 'Open voting again' }[a])) save({ answer: a }, 'Site updated ✓');
 };

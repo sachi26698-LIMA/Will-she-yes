@@ -77,7 +77,7 @@
     </section>
 
     <section class="courage">
-      <button id="heartBtn" class="bigheart" aria-label="Send him a heart">
+      <button id="heartBtn" class="bigheart" aria-label="Send him a heart" disabled>
         <svg viewBox="0 0 100 92" aria-hidden="true"><defs><clipPath id="hc"><path d="M50 90C20 66 3 48 3 28 3 12 15 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c12 0 24 9 24 25 0 20-17 38-47 62z"/></clipPath></defs>
           <g clip-path="url(#hc)"><rect width="100" height="92" fill="#4d0b29"/><g id="heartFill"><path class="wave" d="M-100 6q12.5-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V110H-100z" fill="#ff136c"/></g></g>
           <path d="M50 90C20 66 3 48 3 28 3 12 15 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c12 0 24 9 24 25 0 20-17 38-47 62z" fill="none" stroke="#ff6c9d" stroke-width="3"/></svg>
@@ -85,6 +85,7 @@
       <div>
         <h2>Send him courage</h2>
         <p class="sub">Tap the heart. Tap it again. He needs it.</p>
+        <p class="sub pause-note" id="pauseNote" role="status" hidden></p>
         <p class="tally"><strong id="hN">0</strong> <span id="hGoal"></span></p>
         <div class="cheers" id="cheers" role="group" aria-label="Cheer for him"></div>
         <p class="watch" id="watch" hidden><i></i><span></span></p>
@@ -170,8 +171,9 @@
             <button type="button" class="btn line" id="addPic">Add your photo</button>
             <input type="file" id="tPic" accept="image/*" hidden>
           </div>
+          <p class="sub pause-note" id="tipState" role="status" hidden></p>
           <p class="err" id="tErr" role="alert"></p>
-          <button class="btn pink full" id="tSend">Send it 💖</button>
+          <button class="btn pink full" id="tSend" disabled>Send it 💖</button>
         </form>
         <div class="card list-card">
           <div class="chips" id="filters" role="group" aria-label="Filter">
