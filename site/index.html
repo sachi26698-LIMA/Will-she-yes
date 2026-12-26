@@ -56,34 +56,28 @@
       <div class="hero-text">
         <p class="tagline" id="tagline"></p>
         <h1 id="headline"><span class="w hero-name" data-name>He</span> <span class="w">is</span> <span class="w">proposing</span> <span class="w">to</span> <span class="w">his</span> <span class="w crush">crush<svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C22 3 40 3 56 9c3-7 12-7 12 0 0 3-5 5-8 5 12-3 32-9 57-7"/></svg></span></h1>
-        <div class="heartbeat-3d" role="img" aria-label="A live, beating heart">
-          <div class="heartbeat-scene" aria-hidden="true">
-            <span class="heartbeat-orbit"></span>
-            <svg class="heartbeat-heart" viewBox="0 0 160 150">
-              <defs>
-                <radialGradient id="heartbeatCore" cx="32%" cy="22%" r="82%">
-                  <stop offset="0" stop-color="#fff7f8"/>
-                  <stop offset=".16" stop-color="#ffb4cb"/>
-                  <stop offset=".48" stop-color="#ff3d83"/>
-                  <stop offset=".8" stop-color="#c51255"/>
-                  <stop offset="1" stop-color="#65052d"/>
-                </radialGradient>
-                <linearGradient id="heartbeatRim" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#fff0b8"/>
-                  <stop offset=".45" stop-color="#ff8fb5"/>
-                  <stop offset="1" stop-color="#ff136c"/>
-                </linearGradient>
-                <filter id="heartbeatGlow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="5" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-              <path class="heartbeat-depth" d="M80 142C68 130 10 91 10 49 10 23 29 6 52 6c12 0 22 5 28 14 6-9 16-14 28-14 23 0 42 17 42 43 0 42-58 81-70 93z"/>
-              <path class="heartbeat-body" d="M80 142C68 130 10 91 10 49 10 23 29 6 52 6c12 0 22 5 28 14 6-9 16-14 28-14 23 0 42 17 42 43 0 42-58 81-70 93z" fill="url(#heartbeatCore)" stroke="url(#heartbeatRim)" stroke-width="2.5" filter="url(#heartbeatGlow)"/>
-              <path class="heartbeat-glint" d="M43 34c8-13 25-15 35-4-13-5-26-1-35 4z"/>
-              <circle class="heartbeat-spark" cx="119" cy="28" r="3"/>
-            </svg>
-          </div>
+        <div class="pulse-graph" role="img" aria-label="Animated ECG heartbeat graph">
+          <div class="pulse-meta" aria-hidden="true"><span class="pulse-live"><i></i> LIVE PULSE</span><span>ECG</span></div>
+          <svg class="pulse-ecg" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id="pulseGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" fill="none" stroke="#ff6c9d" stroke-opacity=".14" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="pulseStroke" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff6c9d"/>
+                <stop offset=".55" stop-color="#ff136c"/>
+                <stop offset="1" stop-color="#ffc622"/>
+              </linearGradient>
+              <filter id="pulseGlow" x="-20%" y="-100%" width="140%" height="300%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="320" height="96" fill="url(#pulseGrid)"/>
+            <path class="pulse-base" d="M0 50H320"/>
+            <path class="pulse-wave-glow" pathLength="1" d="M0 50H28l7-5 7 5h14l5-8 5 8h12l4-12 5 24 6-38 7 48 6-22h20l7-5 7 5h14l5-8 5 8h12l4-12 5 24 6-38 7 48 6-22H320"/>
+            <path class="pulse-wave" pathLength="1" d="M0 50H28l7-5 7 5h14l5-8 5 8h12l4-12 5 24 6-38 7 48 6-22h20l7-5 7 5h14l5-8 5 8h12l4-12 5 24 6-38 7 48 6-22H320"/>
+          </svg>
         </div>
         <p class="lead" id="lead"><b id="when"></b>. He has one shot. Vote on whether she'll say haan, tell him if he should go for it, send your best proposal tip, and chip in for the gift.</p>
         <div class="count" id="count" role="timer" aria-label="Countdown to the proposal">

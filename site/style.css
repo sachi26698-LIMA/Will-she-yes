@@ -104,25 +104,19 @@ body.gated #sky{z-index:41}
 .count span{font-size:13px;color:var(--soft);display:block;margin-top:8px}
 .now-line{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:18px;margin-top:26px;font:400 24px/1.25 var(--serif);color:var(--gold)}
 
-/* a dimensional, living heart beneath the headline */
-.heartbeat-3d{position:relative;isolation:isolate;display:grid;place-items:center;width:148px;height:132px;margin-top:18px;perspective:500px}
-.heartbeat-3d::before{content:"";position:absolute;z-index:0;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ff136c38 0%,#ff136c12 42%,transparent 72%);filter:blur(7px);animation:heartbeatGlow 1.65s ease-in-out infinite}
-.heartbeat-scene{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;transform-style:preserve-3d;perspective:500px;animation:heartbeatFloat 5s ease-in-out infinite}
-.heartbeat-orbit{position:absolute;left:50%;top:52%;display:block;width:130px;height:44px;border:1px solid #ffc62266;border-radius:50%;box-shadow:0 0 16px #ff136c22;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-14deg);animation:heartbeatOrbit 4s ease-in-out infinite}
-.heartbeat-heart{position:relative;z-index:1;display:block;width:112px;height:105px;overflow:visible;transform:rotateX(8deg) rotateY(-12deg) rotateZ(-5deg);transform-origin:center;transform-style:preserve-3d;filter:drop-shadow(0 12px 12px #16020a99);animation:heartbeat3d 1.65s ease-in-out infinite}
-.heartbeat-depth{fill:#65052d;opacity:.85;transform:translateY(7px)}
-.heartbeat-body{stroke-linejoin:round}
-.heartbeat-glint{fill:#fff;opacity:.72}
-.heartbeat-spark{fill:#fff0b8;filter:drop-shadow(0 0 5px #fff0b8)}
-@keyframes heartbeatFloat{0%,100%{transform:translateY(0) rotateZ(0)}50%{transform:translateY(-6px) rotateZ(2deg)}}
-@keyframes heartbeatGlow{0%,38%,100%{opacity:.55;transform:scale(.9)}10%{opacity:1;transform:scale(1.18)}24%{opacity:.7;transform:scale(1.04)}}
-@keyframes heartbeat3d{
-  0%,38%,100%{transform:rotateX(8deg) rotateY(-12deg) rotateZ(-5deg) scale(1)}
-  8%{transform:rotateX(8deg) rotateY(-8deg) rotateZ(-5deg) scale(1.16) translateZ(8px)}
-  18%{transform:rotateX(8deg) rotateY(-10deg) rotateZ(-5deg) scale(1.04)}
-  27%{transform:rotateX(8deg) rotateY(-9deg) rotateZ(-5deg) scale(1.1) translateZ(4px)}
-}
-@keyframes heartbeatOrbit{0%,100%{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-14deg);opacity:.65}50%{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(14deg);opacity:1}}
+/* a live ECG trace beneath the headline */
+.pulse-graph{position:relative;isolation:isolate;width:min(100%,340px);margin-top:18px;padding:11px 13px 9px;border:1px solid #6b1b40;border-radius:18px;background:linear-gradient(145deg,#310920,#18030c);box-shadow:0 12px 30px #00000024,inset 0 1px #ffffff0d;overflow:hidden}
+.pulse-graph::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 100% at 50% 50%,#ff136c12,transparent 75%)}
+.pulse-meta{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;color:#ffb2c8;font:600 10px/1 Poppins,sans-serif;letter-spacing:.16em}
+.pulse-live{display:inline-flex;align-items:center;gap:7px;color:#ffc622}
+.pulse-live i{width:6px;height:6px;border-radius:50%;background:#ff136c;box-shadow:0 0 10px #ff136c;animation:pulseLive 1.65s ease-in-out infinite}
+.pulse-ecg{position:relative;z-index:1;display:block;width:100%;height:76px;margin-top:7px;overflow:visible}
+.pulse-base{fill:none;stroke:#ff6c9d;stroke-opacity:.2;stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.pulse-wave-glow,.pulse-wave{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;animation:pulseDraw 2.4s ease-in-out infinite}
+.pulse-wave-glow{stroke:#ff136c;stroke-width:8;opacity:.28;filter:url(#pulseGlow)}
+.pulse-wave{stroke:url(#pulseStroke);stroke-width:2.5}
+@keyframes pulseDraw{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+@keyframes pulseLive{0%,38%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.35)}24%{opacity:.7;transform:scale(1)}}
 
 .couple{margin-top:46px;perspective:1000px}
 .pair{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease-out}

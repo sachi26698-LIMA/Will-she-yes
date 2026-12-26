@@ -93,7 +93,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
 | `site/her.js` | 3327 | `11d8565b2b2af562dd9e5711caeb6cd1f5aa7f8c0a57d7545b887b09ef56d8be` |
-| `site/index.html` | 21024 | `73f6b6fe004f85310c2ab0d975eedc9e806044e225764f7f3da9dc9bb6c8ecf8` |
+| `site/index.html` | 20734 | `546fc5ce908faaa7d5025ca6a89d79254dc18d73f7f6083d1b5f5af3edb79e4f` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
@@ -102,7 +102,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/quiz-user.js` | 26295 | `760005561b0bdbaf210cd649657cf7a911f04979edb1da4a035645d657f78736` |
 | `site/quiz.html` | 5539 | `25311aa1dbafb797fb49b44d34dc7b6fbd22fb3ab6ff67c683d018e407083aa6` |
 | `site/quiz.js` | 5259 | `4c6f92bb2bbce6aedf4412e52fab270f5c8f92847beeb4cc1ed4424230613434` |
-| `site/style.css` | 42926 | `78c416dcb5147a199b7cf63c03d3b86217801f99fe18ad58acbebb329c528a83` |
+| `site/style.css` | 42342 | `ff8bf2581e8f00aa312469913e1f7a2d891207eb61ffd4556dcfa1464092c25b` |
 
 <!-- AUTO-MANIFEST-END -->
 
