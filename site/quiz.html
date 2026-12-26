@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Couple quiz · Will she say yes?</title>
-<meta name="description" content="Five tiny questions about the big day. Play the couple quiz just for fun.">
+<title>Quizzes · Will she say yes?</title>
+<meta name="description" content="Play the sample couple quiz, create your own quiz, or join a live room.">
 <meta name="theme-color" content="#18030c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 <link rel="stylesheet" href="/style.css">
@@ -26,10 +26,17 @@
 .quiz-feedback{min-height:1.6em;margin-top:18px;color:var(--soft)}
 .quiz-feedback.good{color:var(--gold)}.quiz-feedback.bad{color:var(--rose)}
 .quiz-card .btn.full{margin-top:14px}.quiz-note{margin-top:18px}
+.quiz-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.quiz-nav a{color:var(--soft);padding:8px 12px;border:1px solid var(--edge);border-radius:99px;text-decoration:none}.quiz-nav a.active{color:var(--gold);border-color:var(--gold)}
+.user-card{margin-top:20px}.user-form{display:grid;gap:14px}.user-form label{display:grid;gap:6px;margin:0}.user-form input[type=radio],.user-form input[type=checkbox]{width:auto;accent-color:var(--pink)}
+.question-editor{border:1px solid var(--edge);border-radius:18px;padding:16px;margin:0;min-width:0}.question-editor legend{padding:0 8px;color:var(--gold);font-weight:600}.option-editor{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:8px}.option-editor input[type=radio]{width:20px;height:20px}.option-editor .txt{min-height:40px;padding:0 8px}.editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz-list{display:grid;gap:12px;margin-top:18px}.quiz-list-item{padding:18px}.quiz-list-item h3{overflow-wrap:anywhere}.quiz-list-item .row{margin-top:14px}.quiz-meta-line{color:var(--soft);font-size:14px;margin-top:8px}.quiz-success{display:grid;gap:14px}.quiz-success code{display:block;background:var(--deep);border:1px solid var(--edge);border-radius:12px;padding:12px;overflow-wrap:anywhere;color:var(--gold)}
+.player-list{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none}.player-list li{display:flex;justify-content:space-between;gap:12px;background:var(--well);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}.player-list .answered{color:var(--gold);font-size:13px}.room-code{overflow-wrap:anywhere;color:var(--gold)}.live-notice{min-height:1.5em;margin-top:12px;color:var(--gold)}.host-panel{border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}.muted{color:var(--soft)}
 </style>
 </head>
 <body>
 <main class="wrap quiz-wrap">
+  <nav class="quiz-nav" aria-label="Quiz options"><a href="#sample">Sample quiz</a><a href="#create">Create a quiz</a><a href="#browse">Browse quizzes</a><a href="#live">Join live room</a></nav>
+  <div id="sampleView">
   <a class="back" href="/">← Back to the vote</a>
   <header class="quiz-head">
     <p class="tagline">Just for fun 💘</p>
@@ -49,7 +56,11 @@
   <!-- Questions and answers are editable in /quiz.js. -->
   <p class="sub quiz-note">These are sample questions, just for fun. Your score is only for this visit.</p>
   <noscript><p class="err">Please enable JavaScript to play the quiz.</p></noscript>
+  </div>
+  <div id="userApp" hidden></div>
 </main>
+<script src="/config.js"></script>
 <script src="/quiz.js"></script>
+<script src="/quiz-user.js"></script>
 </body>
 </html>
