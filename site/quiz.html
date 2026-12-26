@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Couple quiz · Will she say yes?</title>
+<meta name="description" content="Five tiny questions about the big day. Play the couple quiz just for fun.">
+<meta name="theme-color" content="#18030c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<style>
+.quiz-wrap{max-width:760px;padding-block:28px 72px}
+.back{display:inline-block;color:var(--rose);padding:10px 0}
+.quiz-head{padding-top:34px}.quiz-head h1{font-size:clamp(42px,10vw,68px);margin:8px 0 14px}
+.quiz-card{padding:clamp(20px,5vw,38px);margin-top:28px}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--soft);font-size:14px}
+.quiz-meta strong{color:var(--gold);white-space:nowrap}
+.quiz-card .bar{margin:14px 0 28px}.quiz-card .bar i{background:linear-gradient(90deg,var(--pink),var(--gold))}
+.quiz-card h2{font-size:clamp(26px,6vw,38px);line-height:1.15;outline:0}
+.quiz-options{display:grid;gap:10px;margin-top:22px}
+.quiz-option{width:100%;min-height:50px;padding:12px 16px;border:1px solid var(--edge);border-radius:15px;background:var(--well);color:var(--text);text-align:left;line-height:1.4;transition:border-color .2s,background .2s,transform .2s}
+.quiz-option:not(:disabled):hover{border-color:var(--rose);background:#3a0c27;transform:translateY(-1px)}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-option.correct{border-color:var(--gold);background:#ffc62224;color:var(--gold)}
+.quiz-option.wrong{border-color:var(--pink);background:#ff136c1c}
+.quiz-feedback{min-height:1.6em;margin-top:18px;color:var(--soft)}
+.quiz-feedback.good{color:var(--gold)}.quiz-feedback.bad{color:var(--rose)}
+.quiz-card .btn.full{margin-top:14px}.quiz-note{margin-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap quiz-wrap">
+  <a class="back" href="/">← Back to the vote</a>
+  <header class="quiz-head">
+    <p class="tagline">Just for fun 💘</p>
+    <h1>The couple quiz</h1>
+    <p class="sub">Five tiny questions about the big day. Pick an answer, get instant feedback, and see your score.</p>
+  </header>
+
+  <section class="card quiz-card" aria-labelledby="quizTitle">
+    <div class="quiz-meta"><span id="quizProgress">Question 1 of 5</span><strong id="quizScore">Score: 0</strong></div>
+    <div class="bar" id="quizProgressBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="quizBar"></i></div>
+    <h2 id="quizTitle" tabindex="-1">Loading quiz...</h2>
+    <div class="quiz-options" id="quizOptions"></div>
+    <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
+    <button class="btn pink full" id="quizNext" type="button" hidden>Next question →</button>
+    <button class="btn line full" id="quizRestart" type="button" hidden>Play again 🔁</button>
+  </section>
+  <!-- Questions and answers are editable in /quiz.js. -->
+  <p class="sub quiz-note">These are sample questions, just for fun. Your score is only for this visit.</p>
+  <noscript><p class="err">Please enable JavaScript to play the quiz.</p></noscript>
+</main>
+<script src="/quiz.js"></script>
+</body>
+</html>

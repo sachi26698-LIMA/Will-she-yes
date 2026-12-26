@@ -46,7 +46,7 @@ git push (main)
    └─► deployment READY/PROMOTED  →  https://will-she-say-yes.vercel.app
 ```
 
-- **Text sources** (HTML/CSS/JS, all 16 files) live in **`site/`** in this repo.
+- **Text sources** (HTML/CSS/JS, all 18 files) live in **`site/`** in this repo.
   Whatever is committed there is what gets deployed.
 - **Binaries** (images `img/*.jpg`, `fonts/*.woff2`, `music.mp3`) intentionally do
   NOT live in git — they come from the pinned Supabase snapshot `site-v9.tar.gz`.
@@ -67,7 +67,7 @@ vercel.json                 ← routing: /admin → /admin.html, /her → /her.h
 MANIFEST.sha256             ← sha256 pin of every file in site/ (the guard anchor)
 scripts/update-brain.sh     ← regenerates MANIFEST.sha256 + auto sections below
 scripts/verify.sh           ← integrity + brain-sync + build smoke test
-site/                       ← THE site source (16 files, sha256-pinned)
+site/                       ← THE site source (18 files, sha256-pinned)
 .github/workflows/guard.yml ← automatic guard on every push / PR / weekly
 .github/copilot-instructions.md
 .gitignore                  ← ignores public/ (build output)
@@ -93,12 +93,14 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
 | `site/her.js` | 3327 | `11d8565b2b2af562dd9e5711caeb6cd1f5aa7f8c0a57d7545b887b09ef56d8be` |
-| `site/index.html` | 18638 | `de52b7ac822684e98a1fcd37b1edbce61ee47bc6187798944a7a836ded91fcdd` |
+| `site/index.html` | 18705 | `228c20eff1c38fc0b945dbc455c8f47f9ba61aa88b173b6b18aad590a29074a8` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
 | `site/mp3-worker.js` | 779 | `7a578eab90a68d4240c52256c9fdd7fa7426dfc06fb36c195c6bd79182b2161e` |
 | `site/qr.js` | 56694 | `79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c` |
+| `site/quiz.html` | 3386 | `6ecccc7bc979fcce50304626ee90da0504e57ec990fe7c6b05c7171f72411c4d` |
+| `site/quiz.js` | 5259 | `4c6f92bb2bbce6aedf4412e52fab270f5c8f92847beeb4cc1ed4424230613434` |
 | `site/style.css` | 39850 | `7e18a1f5618f0d0686c87b0452ecec882e4c0384fcc0c987d649a212f13a7bf1` |
 
 <!-- AUTO-MANIFEST-END -->
