@@ -8,7 +8,7 @@ const gated = () => document.body.classList.contains('gated');
 let cfg = null, tips = [], polls = null, mine = {}, ways = [], way = null, likes = {}, liked = new Set(), skew = 0;
 let ideas = [], cheers = null, story = [], replies = {}, repSig = '', giftSig = '', wall = { list: [], by: {} };
 let songReq = [], songReqVotes = new Set(), songReqBusy = false, songReqSig = '';
-let filter = '', kind = 'tip', avatar = null, photosV = -1, celebrated = false, newest = 0, sentId = 0;
+let filter = '', kind = 'tip', avatar = null, photosV = -1, celebrated = false, newest = 0;
 const canWrite = () => !!cfg && !cfg.paused;
 // Keep a button disabled while its own request is running, even if a sync arrives.
 const setBusy = (b, on) => { b.dataset.busy = on ? '1' : ''; b.disabled = on || !canWrite(); };
@@ -578,8 +578,8 @@ async function sync() {
     if (changed) { sig = JSON.stringify(cfg); renderCfg(); }
     if (cfg.photos_v !== photosV) { photosV = cfg.photos_v; if (photosV) loadPhotos(); else slides(stock); }
     const ids = new Set(s.ids || []), before = tips.length, next = [...s.tips, ...tips].filter(t => ids.has(t.id));
+    // Proposal tips and gift ideas update the list without a notification popup.
     if (first) newest = next[0]?.id || 0;
-    else if (s.tips[0] && s.tips[0].id !== sentId && !gated()) popTip(s.tips[0]);
     if (first || changed || s.tips.length || next.length !== before) { tips = next; renderTicker(); renderList(); renderSky(); } else renderLikes();
     const nextHearts = Number(s.hearts) || 0;
     if (hearts !== nextHearts || first || flip) { hearts = unsent && !flip ? Math.max(nextHearts, hearts) : nextHearts; renderHearts(); }
@@ -720,7 +720,7 @@ $('#tipForm').onsubmit = async e => {
     const s = await rpc('add_tip', { p_kind: kind, p_name: name, p_body: body, p_avatar: avatar, p_voter: voter });
     if (s.error) err.textContent = errText(s.error);
     else {
-      sentId = s.id; if (s.tid) store.set('mytips', JSON.stringify([...myTips(), s.tid].slice(-50))); sky.from(btn); $('#tBody').value = ''; store.set('name', name); toast(s.id ? 'Sent! Your lantern is in the sky 💖' : `Sent! It shows here once ${cfg.name} approves it 💖`);
+      if (s.tid) store.set('mytips', JSON.stringify([...myTips(), s.tid].slice(-50))); sky.from(btn); $('#tBody').value = ''; store.set('name', name);
       if (filter && filter !== kind) $('[data-f=""]').click();
       await sync(); $('#list').scrollTop = 0;
     }

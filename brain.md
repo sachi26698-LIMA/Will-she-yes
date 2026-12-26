@@ -87,7 +87,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
 | `site/admin.html` | 24657 | `4566515c876cc5ca3443474af7427faf383ded5ec6c4063a1f16927de83be497` |
 | `site/admin.js` | 46565 | `69adbc56f9f088022f4bbb2c2e6b465a2ff54c647cc49ee0f1fb0a0f5cf68c3a` |
-| `site/app.js` | 60063 | `cdeb82e41d4a6fde40e80870e367964872511b2fabc9ee17829fe04e5d148fd0` |
+| `site/app.js` | 59923 | `cf7d71405dda96e652498b04ec4a4481b816146fdf3185d0fceae14e3dc71c53` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
 | `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
