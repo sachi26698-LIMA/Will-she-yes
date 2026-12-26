@@ -4,7 +4,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 let toastT;
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); };
+const toast = m => { const t = $('#toast'); t.textContent = m || 'Something went wrong. Try again.'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); };
 
 const sky = (() => {
   const cv = $('#sky'), fx = $('#fx'), x = cv.getContext('2d'), y = fx.getContext('2d');
@@ -114,7 +114,7 @@ const player = (() => {
     if (list.length > 1 && list[k].secs - t < 8) load(k + 1); else load(k, t); // about to end: start the next one
     if (a.paused) a.volume = .05; // joining mid-song, so fade in
   };
-  const start = () => { a.play().catch(e => { if (e.name === 'NotAllowedError') arm(); }); };
+  const start = () => { try { const p = a.play(); if (p?.catch) p.catch(e => { if (e.name === 'NotAllowedError') arm(); }); } catch { arm(); } };
   const play = () => { on = true; if (!a.paused || document.hidden) return; if (tuned) tune(); start(); };
   const stop = () => { on = false; a.pause(); };
   const skip = () => { on = true; tuned = false; a.volume = LOUD; load(i + 1); start(); };
@@ -147,9 +147,9 @@ const player = (() => {
   return {
     play,
     set(songs, off = 0) {
-      skew = off; const s = JSON.stringify(songs); if (s === sig) return; sig = s;
+      songs = Array.isArray(songs) ? songs : []; skew = off; const s = JSON.stringify(songs); if (s === sig) return; sig = s;
       const cur = list[i].src, seen = new Set();
-      list = songs.map(t => ({ title: t.title, src: songUrl(t.path), secs: t.secs || 240 })).filter(t => { const k = t.title + t.secs; return !seen.has(k) && seen.add(k); }); // the same song added twice plays once
+      list = songs.filter(t => t && typeof t.path === 'string').map(t => ({ title: t.title || 'Song', src: songUrl(t.path), secs: Number(t.secs) > 0 ? Number(t.secs) : 240 })).filter(t => { const k = t.title + t.secs; return !seen.has(k) && seen.add(k); }); // the same song added twice plays once
       if (!list.length) list = base;
       const at = list.findIndex(t => t.src === cur);
       if (at >= 0 && !a.paused) { i = at; a.loop = list.length === 1; look(); return; }

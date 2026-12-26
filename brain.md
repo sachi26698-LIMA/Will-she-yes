@@ -86,20 +86,20 @@ a regenerated manifest, so **nothing can silently break the site**.
 |---|---|---|
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
 | `site/admin.html` | 24343 | `04d71b94aeea23888e4bf21b6ee175d119f5921a09e49ee3102d60973473e99f` |
-| `site/admin.js` | 44234 | `f7588a492ed22dd3cb6a62af45cb3f4d56bcdfc70b68f3662920a4dc68e3c2d0` |
-| `site/app.js` | 49786 | `52e0f95ed4291ae6ca090ffd55605dada7d2d27c83a5bd08ebf3684ff1de7ed5` |
+| `site/admin.js` | 44347 | `2470cbab34a91123fd2d0c8afd77f7188ac9c9504c1b4ea44d00a44d6820e9c9` |
+| `site/app.js` | 54209 | `87c271271dc84c76c3e5b2bcdce6a89e15940903889dc7f0f724eda19c454caa` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
-| `site/config.js` | 1362 | `0fd390cfd5b3355de3d7ade9679889375da176049c71fb7acb885a60ec039562` |
-| `site/fx.js` | 12245 | `a3f8dcd30a66724506a9df6f6477f7498f94be9e04c6bc333ae77a9445a4984e` |
+| `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
+| `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
-| `site/her.js` | 2934 | `68d46f65ade0658d3d5ae191dac05c7ffb42f42dc7334729a2261aca0e343359` |
-| `site/index.html` | 17022 | `875c902a3f5a5025a06fd593197a3682ebb36da0015743752cfcd57f721c9276` |
+| `site/her.js` | 3277 | `13c609ebfdd3dbdd5af8a7a92e6bbd1472d1d985feb8e78132e42dbff6e3e0a9` |
+| `site/index.html` | 17191 | `02e26c5164c1ceaac6f90670ee64dbf317d79de14cd8e0f53f247831f5bf1cd6` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
 | `site/mp3-worker.js` | 779 | `7a578eab90a68d4240c52256c9fdd7fa7426dfc06fb36c195c6bd79182b2161e` |
 | `site/qr.js` | 56694 | `79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c` |
-| `site/style.css` | 39653 | `a6f2463eefdbd0739fd4d3f9716af61eb409eb5acb1d0bd3953a04ac2c4c4bcb` |
+| `site/style.css` | 39792 | `ee5b93a5812ba95eee10203a553a1dae7ba957c9a1a8aa837c2b87f95ccfa949` |
 
 <!-- AUTO-MANIFEST-END -->
 
@@ -197,7 +197,12 @@ cp /tmp/snap/<file> site/<file> && sh scripts/update-brain.sh
   `/admin.html` existed. Added `vercel.json` with short-URL redirects
   (`/admin → /admin.html`, `/her → /her.html`, `/info → /info.html`); guard now
   also verifies `vercel.json` keeps the `/admin` redirect.
+- **2026-12-25** — Reliability pass after the paused-site screenshots: opened the
+  site while keeping samples enabled at the owner's choice; made paused controls
+  and explanations consistent, preserved failed heart/cheer taps for retry,
+  hardened entry/audio/error handling and UUID fallback, and fixed admin answer
+  child-clicks plus her-page double submits. Main, admin and her smoke tests pass.
 
 ---
 
-Last verified by CI: 2026-12-25 (auto-updated by guard workflow)
+Last verified by CI: 2026-12-26 (auto-updated by guard workflow)
