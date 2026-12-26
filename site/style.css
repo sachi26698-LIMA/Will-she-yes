@@ -71,9 +71,6 @@ body.gated #sky{z-index:0;opacity:0;visibility:hidden}
 #gate .welcome-env .flap{background:linear-gradient(180deg,#ffb2c8,#ff2675 58%,#c50b52);filter:drop-shadow(0 5px 6px #4d052644)}
 #gate .welcome-env .seal{inset:auto;left:50%;top:60%;width:42px;height:42px;margin:-21px;font-size:20px;background:linear-gradient(145deg,#fff0b8,#ffc622 55%,#d88a05);box-shadow:0 4px 14px #0007,inset 0 0 0 3px #ffdc78;animation:welcomeEnvBeat 1.8s ease-in-out infinite}
 #gate .welcome-env.opening{animation:welcomeEnvOpen 2.4s var(--ease) both;animation-play-state:running}
-#gate .welcome-env.opening .paper{transition:transform .9s var(--ease) .25s}
-#gate .welcome-env.opening .flap{transition:transform .9s ease-in-out .15s,z-index 0s .8s}
-#gate .welcome-env.opening .seal{transition:scale .6s var(--ease),opacity .6s var(--ease)}
 @keyframes welcomeRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes gateLive{0%,38%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.25)}24%{opacity:.7;transform:scale(1)}}
 @keyframes welcomeEnvEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -343,6 +340,11 @@ footer a{color:inherit;padding:8px 0}
 .env.opening .flap{transform:rotateX(178deg);z-index:0}
 .env.opening .front{z-index:2}
 .env.opening .paper{z-index:1;transform:translateY(-74px)}
+
+/* Keep the compact gate's opening clean; do not reuse the her-page 3D geometry. */
+#gate .welcome-env.opening .paper{z-index:1;transform:translateY(-28px) scale(.92);transform-origin:center bottom;transition:transform .8s var(--ease) .15s}
+#gate .welcome-env.opening .flap{z-index:0;transform:translateY(-6px);opacity:0;transition:transform .65s var(--ease),opacity .45s ease,z-index 0s .65s}
+#gate .welcome-env.opening .seal{scale:.7;opacity:0;transition:scale .45s var(--ease),opacity .45s ease}
 
 /* headline words rise one by one, then the underline draws itself */
 .w{display:inline-block;transition:transform .8s var(--ease),opacity .6s}

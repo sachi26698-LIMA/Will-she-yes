@@ -102,7 +102,7 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/quiz-user.js` | 29085 | `cec8da6825a1e8ddfb00efe476f199bb3382bb0d1ebb9b6a473f63e261460683` |
 | `site/quiz.html` | 13066 | `f1e7581aec305e04d667987fbf9d51676931631895809ec8c7e3e654c44a0276` |
 | `site/quiz.js` | 9067 | `1e88e8f7576b008fa0a6a4bf5e1af04953c57ef29c821188d674c29172603340` |
-| `site/style.css` | 47429 | `e9ed216a0938868d526211f4bf4d9062972bbccc7b4262366facb559540626e7` |
+| `site/style.css` | 47670 | `b69407da065c277e5ab57ac54a56d085f72997b84abe4dab882874c29f562442` |
 
 <!-- AUTO-MANIFEST-END -->
 
