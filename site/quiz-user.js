@@ -206,9 +206,15 @@
     const card = viewShell(quiz.title, quiz.description || 'Answer all questions and submit for your score.');
     const name = input({ type: 'text', maxLength: 40, required: true, placeholder: 'Your name', value: storage.get('quiz_player_name', '') });
     const nameLabel = el('label', '', 'Your name'); nameLabel.append(name);
-    const progress = el('p', 'quiz-meta-line'), options = el('div', 'quiz-options'), error = el('p', 'err');
-    const next = button('Next question →', 'btn pink full'); next.hidden = true;
-    error.setAttribute('role', 'alert'); card.append(nameLabel, progress, options, next, error);
+    const progress = el('p', 'quiz-meta-line'), stats = el('p', 'quiz-game-stats');
+    const progressTrack = el('div', 'quiz-progress-track'), progressFill = el('i');
+    progressTrack.setAttribute('role', 'progressbar'); progressTrack.setAttribute('aria-label', 'Quiz progress');
+    progressTrack.setAttribute('aria-valuemin', '0'); progressTrack.setAttribute('aria-valuemax', String(quiz.questions.length));
+    progressTrack.append(progressFill);
+    const options = el('div', 'quiz-options'), error = el('p', 'err');
+    const previous = button('← Back', 'btn line'), next = button('Next question →', 'btn pink full');
+    const nav = el('div', 'quiz-game-nav'); nav.append(previous, next); next.hidden = true;
+    error.setAttribute('role', 'alert'); card.append(nameLabel, progress, progressTrack, stats, options, nav, error);
     let index = 0; const answers = Array(quiz.questions.length).fill(null);
 
     async function submitQuiz() {
@@ -223,12 +229,18 @@
       finally { next.disabled = false; }
     }
     function draw() {
-      const q = quiz.questions[index];
+      const q = quiz.questions[index], answered = answers.filter(answer => answer !== null).length;
       progress.textContent = `Question ${index + 1} of ${quiz.questions.length}`;
+      stats.textContent = `${answered} of ${quiz.questions.length} answered`;
+      progressTrack.setAttribute('aria-valuenow', String(index + 1));
+      progressFill.style.width = `${(index + 1) / quiz.questions.length * 100}%`;
       options.replaceChildren(...q.options.map((option, choice) => {
         const b = button(option, 'quiz-option', () => { answers[index] = choice; draw(); });
+        b.setAttribute('data-key', String(choice + 1)); b.setAttribute('aria-label', `${choice + 1}. ${option}`);
         if (answers[index] === choice) b.classList.add('selected'); return b;
       }));
+      previous.hidden = index === 0;
+      previous.onclick = () => { if (index > 0) { index -= 1; draw(); } };
       next.hidden = answers[index] === null;
       next.textContent = index === quiz.questions.length - 1 ? 'Submit quiz' : 'Next question →';
       next.onclick = () => { if (answers[index] === null) return; if (index < quiz.questions.length - 1) { index += 1; draw(); } else submitQuiz(); };
@@ -238,9 +250,11 @@
 
   function showAsyncResult(card, quiz, result) {
     card.replaceChildren();
-    const resultUrl = share(`result=${result.id}`);
+    const resultUrl = share(`result=${result.id}`), total = Number(result.total) || 0, score = Number(result.score) || 0;
+    const percent = total ? Math.round(score / total * 100) : 0;
+    const hero = el('div', 'quiz-result-hero'); hero.append(el('strong', '', `${percent}%`), el('span', '', 'accuracy'));
     const row = el('div', 'row'); row.append(copyLink('Copy result link', resultUrl), link('Play this quiz again', `#play=${quiz.id}`, 'btn pink'));
-    card.append(el('h2', '', `You scored ${result.score} out of ${result.total}!`), el('p', 'sub', 'Your score is saved as a shareable result link.'), el('code', '', resultUrl), row, link('Browse quizzes', '#browse', 'btn line'));
+    card.append(hero, el('h2', '', `You scored ${result.score} out of ${result.total}!`), el('p', 'sub', 'Your score is saved as a shareable result link.'), el('code', '', resultUrl), row, link('Browse quizzes', '#browse', 'btn line'));
   }
 
   async function renderResult(id) {
@@ -249,7 +263,9 @@
       const result = await call('user_quiz_result', { p_attempt: id });
       if (token !== viewToken) return;
       card.replaceChildren();
-      card.append(el('h2', '', `${result.player_name} scored ${result.score}/${result.total}`), el('p', 'sub', `${result.quiz_title} · ${formatDate(result.created_at)}`));
+      const total = Number(result.total) || 0, score = Number(result.score) || 0, percent = total ? Math.round(score / total * 100) : 0;
+      const hero = el('div', 'quiz-result-hero'); hero.append(el('strong', '', `${percent}%`), el('span', '', 'accuracy'));
+      card.append(hero, el('h2', '', `${result.player_name} scored ${result.score}/${result.total}`), el('p', 'sub', `${result.quiz_title} · ${formatDate(result.created_at)}`));
       const row = el('div', 'row'); row.append(link('Play this quiz', `#play=${result.quiz_id}`, 'btn pink'), copyLink('Copy result link', share(`result=${id}`)));
       card.append(row, link('Browse quizzes', '#browse', 'btn line'));
     } catch (e) { if (token === viewToken) showError(card, e); }
@@ -327,7 +343,10 @@
     const heading = app.querySelector('.quiz-head h1'), sub = app.querySelector('.quiz-head .sub');
     if (heading) heading.textContent = state.title; if (sub) sub.textContent = state.description || 'Live quiz room';
     liveCard.replaceChildren();
-    liveCard.append(el('p', 'quiz-meta-line', `Room ${state.room_id} · ${state.players.length}/${state.max_players} players · expires ${formatDate(state.expires_at)}`));
+    const statusRow = el('div', 'live-status-row');
+    const badge = el('span', 'live-badge', state.status === 'playing' ? 'LIVE' : state.status === 'lobby' ? 'LOBBY' : 'FINISHED');
+    statusRow.append(badge, el('p', 'quiz-meta-line', `Room ${state.room_id} · ${state.players.length}/${state.max_players} players · expires ${formatDate(state.expires_at)}`));
+    liveCard.append(statusRow);
     const shareRow = el('div', 'row'); shareRow.append(copyLink('Copy room link', share(`live=${state.room_id}`)), link('Async play instead', `#play=${state.quiz_id}`)); liveCard.append(shareRow);
     const players = el('ul', 'player-list');
     state.players.forEach(player => {
@@ -350,10 +369,19 @@
   }
   function drawLiveQuestion(state) {
     const q = state.question; if (!q) { liveCard.append(el('p', 'err', 'Question state is unavailable.')); return; }
-    liveCard.append(el('h2', '', `Question ${state.current_question + 1} of ${state.total_questions}`), el('p', '', q.question));
+    const progressTrack = el('div', 'quiz-progress-track'), progressFill = el('i');
+    progressTrack.setAttribute('role', 'progressbar'); progressTrack.setAttribute('aria-label', 'Live quiz progress');
+    progressTrack.setAttribute('aria-valuemin', '0'); progressTrack.setAttribute('aria-valuemax', String(state.total_questions));
+    progressTrack.setAttribute('aria-valuenow', String(state.current_question + 1)); progressFill.style.width = `${(state.current_question + 1) / state.total_questions * 100}%`;
+    progressTrack.append(progressFill);
+    liveCard.append(el('p', 'quiz-meta-line', `Question ${state.current_question + 1} of ${state.total_questions}`), progressTrack, el('h2', '', q.question));
     const me = state.players.find(player => player.id === livePlayer?.id), options = el('div', 'quiz-options');
     if (me?.answered) options.append(el('p', 'sub', 'Answer submitted ✓'));
-    else q.options.forEach((option, choice) => options.append(button(option, 'quiz-option', () => liveAnswer(choice))));
+    else q.options.forEach((option, choice) => {
+      const b = button(option, 'quiz-option', () => liveAnswer(choice));
+      b.setAttribute('data-key', String(choice + 1)); b.setAttribute('aria-label', `${choice + 1}. ${option}`);
+      options.append(b);
+    });
     liveCard.append(options);
     if (state.is_host) {
       const panel = el('div', 'host-panel'); panel.append(el('h3', '', 'Host controls'));
@@ -362,7 +390,7 @@
     } else if (me?.answered) liveCard.append(el('p', 'sub', 'Waiting for the host to move on...'));
   }
   function drawLiveFinished(state) {
-    liveCard.append(el('h2', '', 'Final scores'));
+    liveCard.append(el('h2', '', 'Final scores'), el('p', 'sub', 'Round complete. Check the scores above and play another round when you are ready.'));
     if (state.is_host) liveCard.append(button('Play again', 'btn gold', () => liveHostAction('restart')));
     else liveCard.append(el('p', 'sub', 'Waiting for the host to start another round...'));
   }
@@ -390,8 +418,10 @@
 
   function route() {
     const hash = location.hash.replace(/^#/, ''); viewToken += 1; clearTimeout(liveTimer); liveTimer = null;
+    if (typeof quizStopTimer === 'function') quizStopTimer();
     liveRoom = ''; livePlayer = null; liveHost = ''; liveCard = null; liveState = null; livePollBusy = false; liveActionBusy = false;
     const sampleRoute = !hash || hash === 'sample'; sample.hidden = !sampleRoute; app.hidden = sampleRoute;
+    if (sampleRoute && typeof quizResumeTimer === 'function') quizResumeTimer();
     const section = hash.startsWith('play=') || hash.startsWith('result=') ? 'browse' : hash.split('=')[0];
     document.querySelectorAll('.quiz-nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${sampleRoute ? 'sample' : section}`));
     if (sampleRoute) return;

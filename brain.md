@@ -99,9 +99,9 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
 | `site/mp3-worker.js` | 779 | `7a578eab90a68d4240c52256c9fdd7fa7426dfc06fb36c195c6bd79182b2161e` |
 | `site/qr.js` | 56694 | `79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c` |
-| `site/quiz-user.js` | 26295 | `760005561b0bdbaf210cd649657cf7a911f04979edb1da4a035645d657f78736` |
-| `site/quiz.html` | 5539 | `25311aa1dbafb797fb49b44d34dc7b6fbd22fb3ab6ff67c683d018e407083aa6` |
-| `site/quiz.js` | 5259 | `4c6f92bb2bbce6aedf4412e52fab270f5c8f92847beeb4cc1ed4424230613434` |
+| `site/quiz-user.js` | 29085 | `cec8da6825a1e8ddfb00efe476f199bb3382bb0d1ebb9b6a473f63e261460683` |
+| `site/quiz.html` | 13066 | `f1e7581aec305e04d667987fbf9d51676931631895809ec8c7e3e654c44a0276` |
+| `site/quiz.js` | 9067 | `1e88e8f7576b008fa0a6a4bf5e1af04953c57ef29c821188d674c29172603340` |
 | `site/style.css` | 42342 | `ff8bf2581e8f00aa312469913e1f7a2d891207eb61ffd4556dcfa1464092c25b` |
 
 <!-- AUTO-MANIFEST-END -->
