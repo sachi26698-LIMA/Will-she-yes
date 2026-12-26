@@ -87,7 +87,7 @@ const sky = (() => {
 
 /* ---------- invitation or letter that opens on tap ---------- */
 async function openEnvelope() {
-  const e = $('.invitation, .env'); if (!e) return;
+  const e = $('.welcome-env, .env'); if (!e) return;
   e.classList.add('opening'); await wait(780);
   sky.from(e, 26); await wait(620);
 }
