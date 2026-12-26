@@ -85,9 +85,10 @@ const sky = (() => {
   return api;
 })();
 
-/* ---------- envelope that opens on tap ---------- */
+/* ---------- invitation or letter that opens on tap ---------- */
 async function openEnvelope() {
-  const e = $('.env'); e.classList.add('opening'); await wait(780);
+  const e = $('.invitation, .env'); if (!e) return;
+  e.classList.add('opening'); await wait(780);
   sky.from(e, 26); await wait(620);
 }
 

@@ -45,16 +45,97 @@ small{font-size:13px;color:var(--soft);display:block}
 .bigheart:disabled,.cheer:disabled,.gcard:disabled{opacity:.5;cursor:default;animation:none}
 @media(hover:hover){.btn:not(:disabled):hover{transform:translateY(-2px)}.pink:hover{box-shadow:0 10px 30px #ff136c8c,inset 0 0 0 1px #ff4d8e}.line:hover{background:#ff6c9d1f}}
 
-/* gate */
-#gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(120vw 62vh at 50% 18%,#640538 0,#46062a 45%,#18030c 100%);transition:opacity .7s,visibility .7s}
-body.gated #sky{z-index:41}
-.gate-in{position:relative;max-width:520px;transition:transform .7s var(--ease)}
-#gate h1{font-size:clamp(34px,9.6vw,54px);margin-bottom:34px}
-#enter{font-size:21px;padding:20px 38px;position:relative}
-#enter::after{content:"";position:absolute;inset:-6px;border:3px solid var(--gold);border-radius:99px;animation:ring 1.9s ease-out infinite}
-@keyframes ring{0%{transform:scale(.98);opacity:1}70%{transform:scale(1.1,1.22);opacity:0}100%{opacity:0}}
-#gate.open{opacity:0;visibility:hidden}
-#gate.open .gate-in{transform:scale(1.15)}
+/* A cinematic, ECG-led welcome instead of the old floating-heart gate. */
+#gate{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(24px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center;overflow:auto;isolation:isolate;background:radial-gradient(80% 65% at 80% 24%,#8f174d55,transparent 70%),radial-gradient(70% 70% at 5% 92%,#5a0b3866,transparent 72%),linear-gradient(135deg,#12020d 0%,#310522 48%,#16020e 100%);transition:opacity .8s,visibility .8s}
+#gate::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#ff6c9d0b 1px,transparent 1px),linear-gradient(90deg,#ff6c9d0b 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(75% 65% at 50% 45%,#000,transparent);mask-image:radial-gradient(75% 65% at 50% 45%,#000,transparent);animation:gateGrid 20s linear infinite}
+#gate::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(340px circle at var(--gate-x,50%) var(--gate-y,35%),#ff6c9d20,transparent 72%)}
+body.gated #sky{z-index:0;opacity:0;visibility:hidden}
+.gate-ambient{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.gate-ambient::before,.gate-ambient::after{content:"";position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.16;animation:gateAura 9s ease-in-out infinite alternate}
+.gate-ambient::before{right:-20vmax;top:-18vmax;background:#ff136c}
+.gate-ambient::after{left:-24vmax;bottom:-22vmax;background:#ffc622;animation-delay:-4s}
+.gate-ambient i{position:absolute;width:var(--s,4px);height:var(--s,4px);border-radius:50%;background:#ffd88a;box-shadow:0 0 16px #ffc62288;opacity:.3;animation:gateStar var(--t,6s) ease-in-out var(--d,0s) infinite}
+.gate-ambient i:nth-child(1){left:8%;top:18%;--s:4px;--t:5s;--d:-1s}.gate-ambient i:nth-child(2){left:19%;top:72%;--s:3px;--t:7s;--d:-3s}.gate-ambient i:nth-child(3){left:42%;top:10%;--s:3px;--t:6s;--d:-2s}.gate-ambient i:nth-child(4){right:9%;top:16%;--s:5px;--t:8s;--d:-4s}.gate-ambient i:nth-child(5){right:17%;bottom:13%;--s:3px;--t:5s;--d:-1s}.gate-ambient i:nth-child(6){left:7%;bottom:22%;--s:2px;--t:9s;--d:-5s}
+@keyframes gateGrid{to{background-position:44px 44px,44px 44px}}
+@keyframes gateAura{to{transform:translate(5vmax,4vmax) scale(1.12);opacity:.24}}
+@keyframes gateStar{0%,100%{transform:translateY(0) scale(.7);opacity:.18}50%{transform:translateY(-18px) scale(1.25);opacity:.75}}
+.gate-in{position:relative;z-index:1;width:min(100%,1040px);margin-block:auto;display:grid;grid-template-columns:1fr;gap:22px;align-items:center;text-align:center;transition:transform .8s var(--ease),opacity .8s}
+.gate-copy{min-width:0}
+.welcome-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--gold);font:600 9px/1.4 Poppins,sans-serif;letter-spacing:.18em;animation:welcomeRise .7s var(--ease) both}
+.welcome-dot{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:gateLive 1.6s ease-in-out infinite}
+#gate h1{max-width:15ch;margin:0 auto 18px;font-size:clamp(38px,10vw,64px);line-height:1.02;letter-spacing:-.035em;text-shadow:0 4px 28px #08010699;animation:welcomeRise .8s var(--ease) .08s both}
+.welcome-highlight{display:block;color:transparent;background:linear-gradient(110deg,#fff0b8 0%,#ffc622 28%,#ff9fbd 62%,#ff4d8e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px #ffc62225)}
+.welcome-copy{max-width:46ch;margin:0 auto 23px;color:#e7b7c8;font-size:14px;line-height:1.7;text-wrap:pretty;animation:welcomeRise .8s var(--ease) .16s both}
+.gate-actions{display:flex;flex-direction:column;align-items:center;gap:10px;animation:welcomeRise .8s var(--ease) .24s both}
+#enter.enter-btn{position:relative;isolation:isolate;min-width:min(100%,280px);min-height:60px;padding:15px 22px;border-radius:18px;overflow:hidden;font-size:16px;background:linear-gradient(110deg,#ff136c,#ff4b8b 58%,#ffc622);box-shadow:0 14px 38px #ff136c38,inset 0 1px #ffffff55;transition:transform .25s var(--ease),box-shadow .25s}
+#enter.enter-btn::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 35%,#fff7 50%,transparent 65%);transform:translateX(-130%);animation:enterShine 3.8s ease-in-out infinite;pointer-events:none}
+#enter.enter-btn::after{content:"";position:absolute;inset:3px;z-index:2;border:1px solid #ffc62266;border-radius:15px;animation:enterHalo 2.8s ease-in-out infinite;pointer-events:none}
+.enter-label,.enter-arrow{position:relative;z-index:1}
+.enter-arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffffff24;font-size:20px;transition:transform .25s var(--ease)}
+.gate-hint{color:#c98da5;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.welcome-features{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 15px;margin-top:22px;color:#d88ca9;font-size:11px;animation:welcomeRise .8s var(--ease) .32s both}
+.gate-footer{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:1040px;margin:24px auto 0;color:#a86b85;font-size:8px;letter-spacing:.16em;animation:welcomeRise .8s var(--ease) .4s both}
+.gate-footer i{width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes gateLive{0%,38%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.35)}24%{opacity:.7;transform:scale(1)}}
+@keyframes enterShine{0%,58%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
+@keyframes enterHalo{0%,100%{opacity:.25}50%{opacity:.9}}
+#gate.open{opacity:0;visibility:hidden;pointer-events:none}
+#gate.open .gate-in{transform:scale(1.04);opacity:0}
+
+/* The invitation is an ECG monitor, not a dimensional heart. */
+.invitation{position:relative;order:-1;isolation:isolate;display:grid;place-items:center;justify-self:center;width:min(100%,300px);aspect-ratio:1/1.04;animation:invitationEnter 1s var(--ease) both}
+.invitation::before{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:-1;width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff136c38,transparent 68%);filter:blur(12px);animation:invitationGlow 2.4s ease-in-out infinite}
+.invitation::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:-1;width:94%;aspect-ratio:1;border:1px solid #ffc62226;border-radius:50%;animation:invitationSpin 26s linear infinite}
+.invitation-orbit{position:absolute;left:50%;top:50%;translate:-50% -50%;width:88%;aspect-ratio:1;border:1px dashed #ff6c9d38;border-radius:50%;animation:invitationSpin 18s linear infinite reverse}
+.invitation-orbit.orbit-b{width:72%;border-style:solid;border-color:#ffc62222;animation-duration:23s;animation-direction:normal}
+.invitation-card{position:relative;z-index:2;width:88%;padding:17px 17px 14px;border:1px solid #ffc62266;border-radius:28px;overflow:hidden;background:linear-gradient(145deg,#4b1033f2,#1c0512fa 72%);box-shadow:0 30px 80px #0009,inset 0 1px #ffffff26;transform:rotate(-5deg);animation:invitationFloat 5s ease-in-out infinite}
+.invitation-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff12,transparent 38%,#ffc62209);transform:translateX(-30%)}
+.invitation-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 19px,#ff6c9d08 19px 20px)}
+.invitation-head,.invitation-ecg,.invitation-foot{position:relative;z-index:1}
+.invitation-head{display:flex;align-items:center;gap:8px;color:#ffd88a;font:600 9px/1 Poppins,sans-serif;letter-spacing:.12em}
+.invitation-chip{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid #ffc62266;border-radius:50%;font-size:13px}
+.invitation-live{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:var(--rose);font-size:8px;letter-spacing:.1em}
+.invitation-live i{width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:gateLive 1.6s ease-in-out infinite}
+.invitation-ecg{height:124px;margin:18px -4px 12px}
+.invitation-ecg svg{display:block;width:100%;height:100%;overflow:visible}
+.gate-wave-base{fill:none;stroke:#ff6c9d;stroke-opacity:.26;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.gate-wave{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:.18 .82;animation:gateTrace 2.8s linear infinite}
+.gate-wave-glow{stroke:#ff136c;stroke-width:9;opacity:.22;filter:url(#gateGlow)}
+.gate-wave-line{stroke:url(#gateStroke);stroke-width:2.8}
+.invitation-foot{display:flex;align-items:center;justify-content:space-between;color:#c77c9b;font:600 8px/1 Poppins,sans-serif;letter-spacing:.12em}
+.invitation-foot span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
+.invitation-foot i{width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:gateLive 1.6s ease-in-out infinite}
+.invitation-caption{position:absolute;z-index:3;bottom:1%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#d994ae;font:600 8px/1 Poppins,sans-serif;letter-spacing:.18em}
+.invitation-spark{position:absolute;z-index:3;color:var(--gold);text-shadow:0 0 18px #ffc622;animation:gateSpark 3s ease-in-out infinite}
+.spark-one{left:3%;top:20%;font-size:22px}.spark-two{right:2%;top:36%;font-size:14px;animation-delay:-1s}.spark-three{right:14%;bottom:8%;font-size:18px;animation-delay:-2s}
+.invitation.opening{animation:invitationOpen 1.25s var(--ease) both}
+.invitation.opening .invitation-card{animation:invitationOpenCard 1.25s var(--ease) both}
+.invitation.opening .gate-wave{animation-duration:.65s}.invitation.opening .invitation-orbit{animation-duration:2s}
+.invitation.opening .invitation-spark{animation:sparkBurst .8s var(--ease) both}
+@keyframes invitationEnter{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes invitationFloat{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-9px)}}
+@keyframes invitationGlow{0%,38%,100%{opacity:.45;transform:scale(.9)}10%{opacity:1;transform:scale(1.15)}24%{opacity:.7;transform:scale(1.04)}}
+@keyframes invitationSpin{to{transform:rotate(1turn)}}
+@keyframes gateTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:-1}}
+@keyframes gateSpark{0%,100%{transform:scale(.7) rotate(0);opacity:.35}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+@keyframes invitationOpen{0%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes invitationOpenCard{0%{transform:rotate(-5deg) translateY(0)}45%{transform:rotate(0) translateY(-18px) scale(1.06)}100%{transform:rotate(0) translateY(-44px) scale(1.18);opacity:0}}
+@keyframes sparkBurst{to{transform:scale(2) rotate(120deg);opacity:0}}
+@media(min-width:500px) and (max-width:799px){.invitation{width:340px}.invitation-ecg{height:140px}}
+@media(max-width:400px){#gate h1{font-size:36px}.welcome-copy{font-size:13px}.invitation{width:280px}.invitation-ecg{height:112px}}
+@media(min-width:800px){
+  #gate{padding:36px 48px}
+  .gate-in{grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(36px,6vw,80px);text-align:left}
+  .invitation{order:initial;width:min(100%,420px)}
+  #gate h1{max-width:13ch;margin-left:0;font-size:clamp(48px,5.4vw,76px)}
+  .welcome-copy{margin-left:0;font-size:16px}
+  .gate-actions{align-items:flex-start}.welcome-features{justify-content:flex-start}
+  .gate-footer{margin-top:28px}
+}
+@media(max-width:350px){#gate{padding-inline:16px}.invitation{width:280px}.invitation-ecg{height:120px}#gate h1{font-size:34px}.welcome-features{gap:8px 9px}}
+@media(max-height:720px) and (max-width:799px){#gate{justify-content:flex-start}.invitation{width:240px}.invitation-ecg{height:105px;margin-block:10px}.invitation-caption{display:none}#gate h1{font-size:34px;margin-bottom:12px}.welcome-kicker{margin-bottom:10px}.welcome-copy{margin-bottom:16px}.welcome-features{margin-top:16px}.gate-footer{display:none}}
+@media(prefers-reduced-motion:reduce){.gate-wave{stroke-dasharray:none;stroke-dashoffset:0}.gate-copy>*,.gate-footer,.invitation{opacity:1;transform:none}}
 
 /* ticker */
 .ticker{display:flex;height:52px;background:#0f0208;border-bottom:1px solid var(--edge);overflow:hidden}

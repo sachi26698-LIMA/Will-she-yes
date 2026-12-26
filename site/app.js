@@ -604,16 +604,32 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
 /* ---------- entrance and scroll ---------- */
 $('#page').inert = true;
-$('#enter').onclick = async e => {
-  const b = e.currentTarget; b.disabled = true;
+const enterButton = $('#enter'), enterLabel = $('.enter-label', enterButton);
+enterButton.onclick = async e => {
+  const b = e.currentTarget; if (b.disabled) return;
+  b.disabled = true; b.setAttribute('aria-busy', 'true');
+  if (enterLabel) enterLabel.textContent = 'Opening your invitation…';
   try { player.play(); await openEnvelope(); }
   catch { /* audio or animation failure must never lock the visitor outside */ }
   finally {
-    $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated'); b.disabled = false;
+    $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated'); b.disabled = false; b.removeAttribute('aria-busy');
+    if (enterLabel) enterLabel.textContent = 'Open the invitation';
+    toast(cfg?.name ? `Welcome to ${cfg.name}'s big day! 💍` : 'Welcome to the big day! 💍');
     if (cfg?.answer === 'yes' && !celebrated) { celebrated = true; sky.party(); }
     setTimeout(sync, 2500); // replies that came while they were away
   }
 };
+if (!calm && typeof matchMedia === 'function' && matchMedia('(hover:hover)').matches) {
+  const welcomeGate = $('#gate');
+  welcomeGate.addEventListener('pointermove', e => {
+    const r = welcomeGate.getBoundingClientRect(); if (!r.width || !r.height) return;
+    welcomeGate.style.setProperty('--gate-x', `${(e.clientX - r.left) / r.width * 100}%`);
+    welcomeGate.style.setProperty('--gate-y', `${(e.clientY - r.top) / r.height * 100}%`);
+  }, { passive: true });
+  welcomeGate.addEventListener('pointerleave', () => {
+    welcomeGate.style.setProperty('--gate-x', '50%'); welcomeGate.style.setProperty('--gate-y', '35%');
+  });
+}
 if (!calm && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -7% 0px' });
   $$('main > section:not(.hero) > h2, main > section:not(.hero) > .sub, main .grid > *, .courage, .goal').forEach(e => { e.classList.add('rv'); io.observe(e); });
