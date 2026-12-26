@@ -173,11 +173,25 @@ $('#songRequestForm').onsubmit = async e => {
   finally { setBusy(btn, false); btn.textContent = 'Send request 🎵'; }
 };
 $('#srName').value = store.get('name') || '';
+const newRequestButton = $('#srNew'), closeRequestButton = $('#srClose'), newRequestCard = $('#srNewCard'), songRequestForm = $('#songRequestForm');
+if (newRequestButton && closeRequestButton && newRequestCard && songRequestForm) {
+  newRequestCard.hidden = false;
+  songRequestForm.hidden = true;
+}
 const openSongRequestForm = () => {
-  const form = $('#songRequestForm');
-  form.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  if (newRequestCard) newRequestCard.hidden = true;
+  songRequestForm.hidden = false;
+  if (newRequestButton) newRequestButton.setAttribute('aria-expanded', 'true');
+  songRequestForm.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   $('#srTitle').focus({ preventScroll: true });
 };
+const closeSongRequestForm = () => {
+  songRequestForm.hidden = true;
+  if (newRequestCard) newRequestCard.hidden = false;
+  if (newRequestButton) { newRequestButton.setAttribute('aria-expanded', 'false'); newRequestButton.focus({ preventScroll: true }); }
+};
+if (newRequestButton) newRequestButton.onclick = openSongRequestForm;
+if (closeRequestButton) closeRequestButton.onclick = closeSongRequestForm;
 $('#srList').addEventListener('click', async e => {
   const b = e.target.closest('[data-song-vote]');
   if (!b) {

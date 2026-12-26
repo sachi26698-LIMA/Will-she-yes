@@ -155,6 +155,11 @@
       <h2>Song request wall 🎵</h2>
       <p class="sub">Requests are checked before they appear. Upvote the songs you love for the big day.</p>
       <div class="grid">
+        <div class="card" id="srNewCard" hidden>
+          <h3>Request a song 🎵</h3>
+          <p class="sub">Start a new request, or tap one in the wall.</p>
+          <button type="button" class="btn pink full" id="srNew" aria-controls="songRequestForm" aria-expanded="false">New request 🎵</button>
+        </div>
         <form class="card" id="songRequestForm" novalidate>
           <label for="srTitle">Song title</label>
           <input id="srTitle" maxlength="80" placeholder="e.g. Dil Dhadakne Do" autocomplete="off" required>
@@ -166,7 +171,7 @@
           <textarea id="srNote" rows="2" maxlength="140" placeholder="This one for the big day..."></textarea>
           <p class="sub pause-note" id="srState" role="status" hidden></p>
           <p class="err" id="srErr" role="alert"></p>
-          <button class="btn pink full" id="srSend" disabled>Send request 🎵</button>
+          <div class="row"><button type="button" class="btn line" id="srClose">Close</button><button class="btn pink" id="srSend" disabled>Send request 🎵</button></div>
         </form>
         <div class="card list-card">
           <p class="sub">Approved requests, ranked by upvotes.</p>

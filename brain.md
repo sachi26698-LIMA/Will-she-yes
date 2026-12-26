@@ -87,13 +87,13 @@ a regenerated manifest, so **nothing can silently break the site**.
 | `site/admin.css` | 19646 | `c7a5c6ebd06215c9c017c99efbc3a794ff9ed8128be73a398b99f18f584dcfa9` |
 | `site/admin.html` | 24657 | `4566515c876cc5ca3443474af7427faf383ded5ec6c4063a1f16927de83be497` |
 | `site/admin.js` | 46565 | `69adbc56f9f088022f4bbb2c2e6b465a2ff54c647cc49ee0f1fb0a0f5cf68c3a` |
-| `site/app.js` | 59219 | `2333448dd82d6cf971dfdbde3a23fbcec49d5b4cd2d37200ad763744b457d7e5` |
+| `site/app.js` | 60063 | `cdeb82e41d4a6fde40e80870e367964872511b2fabc9ee17829fe04e5d148fd0` |
 | `site/auth.js` | 2683 | `12806823c91110fa505ec097e8fc26cbec03caafeef93c80346a2bbd58b2b71f` |
 | `site/config.js` | 2772 | `f09b84afdf0817fa371790f06b811a30f7900ae593c17486781c8c3637e962e8` |
 | `site/fx.js` | 12461 | `b72fe45d98128170f2b1c023d8f113aea001b5bb9bdd2b49d1b5e86ea6c3b2f6` |
 | `site/her.html` | 5104 | `df8a6acf586910e684684e7ed5ae258e4261794cb0d018a6dd99996139d81f0a` |
 | `site/her.js` | 3327 | `11d8565b2b2af562dd9e5711caeb6cd1f5aa7f8c0a57d7545b887b09ef56d8be` |
-| `site/index.html` | 18705 | `228c20eff1c38fc0b945dbc455c8f47f9ba61aa88b173b6b18aad590a29074a8` |
+| `site/index.html` | 19111 | `0b344b232482a028394b5fe1ace0da0c105c5a2053cf5582466a4ba6c5deee2c` |
 | `site/info.html` | 3752 | `fa2171be4846931bf98cfd7f02d32d9aabce53f387615625c50908aa3c28af4b` |
 | `site/info.js` | 125 | `42da05922de7f7d9da6e2c68f6e60eebc0d745f9eefbdb44451dd9e63c65ea0e` |
 | `site/lame.js` | 169248 | `9f155b28793077d919ce5c05b3eca103bf7d07dd46319ec48244c6005d97c8b3` |
