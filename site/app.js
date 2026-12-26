@@ -619,17 +619,6 @@ enterButton.onclick = async e => {
     setTimeout(sync, 2500); // replies that came while they were away
   }
 };
-if (!calm && typeof matchMedia === 'function' && matchMedia('(hover:hover)').matches) {
-  const welcomeGate = $('#gate');
-  welcomeGate.addEventListener('pointermove', e => {
-    const r = welcomeGate.getBoundingClientRect(); if (!r.width || !r.height) return;
-    welcomeGate.style.setProperty('--gate-x', `${(e.clientX - r.left) / r.width * 100}%`);
-    welcomeGate.style.setProperty('--gate-y', `${(e.clientY - r.top) / r.height * 100}%`);
-  }, { passive: true });
-  welcomeGate.addEventListener('pointerleave', () => {
-    welcomeGate.style.setProperty('--gate-x', '50%'); welcomeGate.style.setProperty('--gate-y', '35%');
-  });
-}
 if (!calm && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -7% 0px' });
   $$('main > section:not(.hero) > h2, main > section:not(.hero) > .sub, main .grid > *, .courage, .goal').forEach(e => { e.classList.add('rv'); io.observe(e); });
