@@ -604,17 +604,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 
 /* ---------- entrance and scroll ---------- */
 $('#page').inert = true;
-const enterButton = $('#enter'), enterLabel = $('.enter-label', enterButton);
-enterButton.onclick = async e => {
-  const b = e.currentTarget; if (b.disabled) return;
-  b.disabled = true; b.setAttribute('aria-busy', 'true');
-  if (enterLabel) enterLabel.textContent = 'Opening your invitation…';
+$('#enter').onclick = async e => {
+  const b = e.currentTarget; b.disabled = true;
   try { player.play(); await openEnvelope(); }
   catch { /* audio or animation failure must never lock the visitor outside */ }
   finally {
-    $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated'); b.disabled = false; b.removeAttribute('aria-busy');
-    if (enterLabel) enterLabel.textContent = 'Open the invitation';
-    toast(cfg?.name ? `Welcome to ${cfg.name}'s big day! 💍` : 'Welcome to the big day! 💍');
+    $('#gate').classList.add('open'); $('#page').inert = false; document.body.classList.remove('gated'); b.disabled = false;
     if (cfg?.answer === 'yes' && !celebrated) { celebrated = true; sky.party(); }
     setTimeout(sync, 2500); // replies that came while they were away
   }

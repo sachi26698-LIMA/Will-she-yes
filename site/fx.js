@@ -85,15 +85,10 @@ const sky = (() => {
   return api;
 })();
 
-/* ---------- invitation or letter that opens on tap ---------- */
+/* ---------- envelope that opens on tap ---------- */
 async function openEnvelope() {
-  const e = $('.landing-page .welcome-env') || (!document.body.classList.contains('landing-page') && $('.env'));
-  if (!e) return;
-  const landing = e.classList.contains('welcome-env');
-  e.classList.add('opening');
-  // Match the landing envelope's 2.4s opening while preserving her-page timing.
-  await wait(landing ? 1600 : 780);
-  sky.from(e, 26); await wait(landing ? 800 : 620);
+  const e = $('.env'); e.classList.add('opening'); await wait(780);
+  sky.from(e, 26); await wait(620);
 }
 
 /* ---------- music: the admin's songs as a radio, or the built-in tune ----------
