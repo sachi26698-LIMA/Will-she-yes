@@ -70,14 +70,16 @@ body.gated #sky{z-index:0;opacity:0;visibility:hidden}
 #gate .welcome-env .front{background:linear-gradient(145deg,#ff5e98,#e80f60 52%,#9e0b47);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
 #gate .welcome-env .flap{background:linear-gradient(180deg,#ffb2c8,#ff2675 58%,#c50b52);filter:drop-shadow(0 5px 6px #4d052644)}
 #gate .welcome-env .seal{inset:auto;left:50%;top:60%;width:42px;height:42px;margin:-21px;font-size:20px;background:linear-gradient(145deg,#fff0b8,#ffc622 55%,#d88a05);box-shadow:0 4px 14px #0007,inset 0 0 0 3px #ffdc78;animation:welcomeEnvBeat 1.8s ease-in-out infinite}
-#gate .welcome-env.opening{animation:welcomeEnvOpen 1s var(--ease) both;animation-play-state:running}
-#gate .welcome-env.opening .paper{transition:transform .55s var(--ease) .15s}
+#gate .welcome-env.opening{animation:welcomeEnvOpen 2.4s var(--ease) both;animation-play-state:running}
+#gate .welcome-env.opening .paper{transition:transform .9s var(--ease) .25s}
+#gate .welcome-env.opening .flap{transition:transform .9s ease-in-out .15s,z-index 0s .8s}
+#gate .welcome-env.opening .seal{transition:scale .6s var(--ease),opacity .6s var(--ease)}
 @keyframes welcomeRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes gateLive{0%,38%,100%{opacity:.45;transform:scale(.8)}10%{opacity:1;transform:scale(1.25)}24%{opacity:.7;transform:scale(1)}}
 @keyframes welcomeEnvEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes welcomeEnvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes welcomeEnvBeat{0%,38%,100%{transform:scale(1)}10%{transform:scale(1.12)}24%{transform:scale(1.04)}}
-@keyframes welcomeEnvOpen{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes welcomeEnvOpen{0%{opacity:1;transform:translateY(0)}55%{opacity:1;transform:translateY(-8px)}78%{opacity:1;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-24px)}}
 @media(min-width:760px){
   #gate{padding:24px 32px}
   .gate-in{grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:clamp(28px,5vw,64px);text-align:left}
